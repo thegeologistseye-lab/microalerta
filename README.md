@@ -81,7 +81,7 @@ wsgi.py             entrada para Render (waitress)
 microalerta/
   __init__.py       crea la app y la cuenta admin
   config.py         protocolo, umbrales y niveles MP2,5/MP10
-  science.py        part./mL, TDC, semáforo, avisos de control
+  science.py        part./mL, TDC, lectura por rangos de referencia, avisos de control
   db.py             esquema SQLite
   api.py            sesión, reportes, validación, galería, Excel
   weather.py        clima de Open-Meteo para cada reporte

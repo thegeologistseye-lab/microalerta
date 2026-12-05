@@ -9,8 +9,8 @@ VOLUMEN_ML = 40.0            # agua destilada congelada por placa
 AREA_PLACA_CM2 = 63.6        # placa Petri de 90 mm de diámetro
 HORAS_EXPOSICION = 24.0
 
-# Semáforo de deposición (part./mL en el agua de la placa). Exploratorio, no sanitario.
-UMBRALES = [(0.5, "Verde"), (2.0, "Amarillo"), (5.0, "Naranja"), (float("inf"), "Rojo")]
+# Rangos de referencia del proyecto (part./mL): cuántas partículas compatibles se observaron, no un nivel de riesgo.
+UMBRALES = [(0.5, "Pocas"), (2.0, "Algunas"), (5.0, "Varias"), (float("inf"), "Muchas")]
 
 # Niveles chilenos de material particulado (µg/m³, promedio 24 h): límite superior exclusivo.
 # MP2,5: D.S. 12/2011. MP10: D.S. 12/2021 (tramos Bueno/Regular de los planes GEC del MMA).
