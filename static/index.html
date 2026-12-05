@@ -313,7 +313,7 @@ table th{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:var
 body{background:var(--sf)}
 /* numeración editorial de secciones */
 section{counter-reset:sc}
-section>.card>h2::before{counter-increment:sc;content:counter(sc,decimal-leading-zero);display:block;font:700 .72rem/1 "Atkinson Hyperlegible",sans-serif;letter-spacing:.16em;color:var(--ac);margin:0 0 8px}
+section>.card>h2::before,.ihoja>.card>h2::before{counter-increment:sc;content:counter(sc,decimal-leading-zero);display:block;font:700 .72rem/1 "Atkinson Hyperlegible",sans-serif;letter-spacing:.16em;color:var(--ac);margin:0 0 8px}
 .spk{top:44px!important}.sheetcap+.card .spk,.pidx+.card .spk{top:26px!important}
 /* radios contenidos: nada de píldoras por todos lados */
 button{border-radius:var(--r2)}
@@ -367,7 +367,7 @@ nav button[aria-selected=true]::after{content:"";position:absolute;left:50%;bott
 .aviso h2{margin:6px 0 6px}.aviso p{margin:0 0 8px}
 .aviso .af{display:inline-block;font-weight:700;font-size:.9rem;padding:3px 10px;border-radius:99px;background:var(--sf);border:1px solid var(--line);margin:2px 0 10px}
 .aviso .ab{display:flex;flex-wrap:wrap;gap:8px}.aviso .ab button{width:auto;flex:1 1 180px;margin-top:4px}
-section>.card.aviso>h2::before{content:none;counter-increment:none}
+section>.card.aviso>h2::before,.ihoja>.card.aviso>h2::before{content:none;counter-increment:none}
 /* mapa realista y capas */
 #mapWind{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .chipb{width:auto;margin:0;padding:0 12px;min-height:36px;font-size:.85rem;font-weight:700;background:var(--sf);color:var(--ink);border:1px solid var(--line);border-radius:var(--r1,6px)}
@@ -397,11 +397,22 @@ table.rub td{vertical-align:top;font-size:.85rem}
 @media(max-width:460px){.stg{grid-template-columns:1fr}.stg .qrbox{justify-content:center}}
 @media print{.printsel,.printsel *{visibility:visible!important}.printsel{position:absolute!important;left:0;top:0;width:100%!important;max-width:none!important;border:0!important;box-shadow:none!important;margin:0!important;padding:0!important;background:#fff!important;color:#000!important}
  .printsel .noprint,.printsel .spk,.printsel button{display:none!important}.printsel .mute,.printsel .stt{color:#333!important}}
-/* v27: rangos de referencia en un solo tono (claro → oscuro; en fondo oscuro, al revés) y paisajes de Atacama */
-:root{--d1:#5fbfc8;--d2:#2a9ba7;--d3:#14737e;--d4:#0a4b55}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--d1:#1c7f8a;--d2:#2fb3bf;--d3:#6fd6de;--d4:#b8eef2}}
-:root[data-theme="dark"]{--d1:#1c7f8a;--d2:#2fb3bf;--d3:#6fd6de;--d4:#b8eef2}
+/* v27: barra de rangos como espectro y paisajes de Atacama */
+.scale.esp{height:18px;border-radius:9px;overflow:visible;background:linear-gradient(90deg,var(--l1) 0%,var(--l1) 6%,var(--l2) 37.5%,var(--l3) 62.5%,var(--l4) 94%,var(--l4));box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.scale.esp .pin{top:-4px;height:26px}
+/* texto legible sobre cada color de rango; modo daltónico: amarillo → rojo oscuro, se distingue por la luminosidad */
+:root{--t1:#10233a;--t2:#10233a;--t3:#10233a;--t4:#fff}
+html.dalt{--l1:#e3a300;--l2:#cf6d0e;--l3:#b0461b;--l4:#8c3323;--t3:#fff}
+@media(prefers-color-scheme:dark){html.dalt:not([data-theme="light"]){--l1:#ffd35c;--l2:#f5a03a;--l3:#e8702e;--l4:#d24a2a;--t3:#10233a}}
+html.dalt[data-theme="dark"]{--l1:#ffd35c;--l2:#f5a03a;--l3:#e8702e;--l4:#d24a2a;--t3:#10233a}
+html.grande{font-size:112.5%}html.grande body{font-size:19.5px}
+.esl{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;font-weight:700}.esl.x{font-weight:400}
 .pais{position:absolute;left:22px;bottom:40px;z-index:2;display:inline-flex;align-items:center;gap:6px;width:auto;min-height:36px;margin:0;padding:4px 12px;border-radius:99px;background:rgba(11,31,58,.6);backdrop-filter:blur(4px);color:#fff;border:1px solid rgba(255,255,255,.3);font:700 .8rem "Atkinson Hyperlegible",sans-serif}
+/* inicio: la animación queda fija y la información sube encima como una hoja */
+#inicio .hero{position:sticky;top:0;min-height:max(480px,calc(100svh - 188px))}
+.ihoja{position:relative;z-index:3;margin:-28px -20px 0;padding:0 20px 12px;background:var(--sf);border-radius:20px 20px 0 0;box-shadow:0 -8px 24px rgba(11,31,58,.22)}
+.hojab{display:flex;flex-direction:column;align-items:center;gap:6px;width:calc(100% + 40px);margin:0 -20px;padding:10px 20px 8px;background:none;color:var(--mute);font:700 .85rem "Atkinson Hyperlegible",sans-serif;border-radius:20px 20px 0 0}
+.hojab:hover{color:var(--ink)}.hojag{width:44px;height:5px;border-radius:3px;background:var(--line)}
 .pais:hover{background:rgba(11,31,58,.8)}.pais:focus-visible{outline:2px solid #fff;outline-offset:2px}
 </style>
 </head>
@@ -413,19 +424,20 @@ table.rub td{vertical-align:top;font-size:.85rem}
  <div class="seg" id="mode" role="group" aria-label="Nivel de explicación"><button data-v="simple" aria-pressed="true">Simple</button><button data-v="experto" aria-pressed="false">Experto</button></div>
  <button class="icon" id="langBtn" aria-label="Cambiar idioma" style="font-weight:700;font-size:.9rem">EN</button>
  <div class="mwrap"><button class="icon" id="menuBtn" aria-haspopup="true" aria-expanded="false" aria-controls="hmenu" aria-label="Más opciones"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
- <div class="hmenu" id="hmenu" role="menu" hidden><button type="button" role="menuitem" id="presBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg><span>Modo presentación</span></button><button type="button" role="menuitem" id="gear"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg><span>Ajustes y unidades</span></button><button type="button" role="menuitem" id="qrMenu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg><span>Código QR de la app</span></button></div></div></div></header>
+ <div class="hmenu" id="hmenu" role="menu" hidden><button type="button" role="menuitem" id="guiaBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg><span>Recorrido guiado</span></button><button type="button" role="menuitem" id="presBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg><span>Modo presentación</span></button><button type="button" role="menuitem" id="gear"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg><span>Ajustes y unidades</span></button><button type="button" role="menuitem" id="qrMenu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg><span>Código QR de la app</span></button></div></div></div></header>
 <div class="offline" id="offBar" hidden>Sin conexión: puedes seguir viendo la app; los reportes se enviarán al volver la señal.</div>
 <main>
 <!-- INICIO -->
 <section id="inicio" class="on">
  <div class="hero" id="hero"><canvas id="sky" aria-hidden="true"></canvas>
   <div class="in"><div class="q s">¿Qué cae del cielo en Copiapó?</div><div class="q x">Deposición de partículas compatibles con microplásticos · máximo entre puntos</div>
-   <div class="lv"><span id="hLv"></span></div><div class="sub" id="hSub"></div><div class="chips" id="hChips"></div><button type="button" class="shareb" id="shareB"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg><span>Compartir los resultados</span></button></div><span class="dishlbl" aria-hidden="true">Placa Petri · 24 h</span><button type="button" class="pais" id="paisB"></button></div>
+   <div class="lv"><i id="hDot"></i><span id="hLv"></span></div><div class="sub" id="hSub"></div><div class="chips" id="hChips"></div><button type="button" class="shareb" id="shareB"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg><span>Compartir los resultados</span></button></div><span class="dishlbl" aria-hidden="true">Placa Petri · 24 h</span><button type="button" class="pais" id="paisB"></button></div>
+ <div class="ihoja" id="iHoja"><button type="button" class="hojab" id="hojaB" aria-expanded="false"><span class="hojag" aria-hidden="true"></span><span id="hojaT">Desliza hacia arriba para ver más</span></button>
  <div class="alerta" id="iAlerta" hidden role="status"></div>
  <div class="card aviso" id="iAviso" hidden></div>
  <div class="card" id="iColor"><h2>Cómo leer este resultado</h2>
-  <div class="scale"><i style="background:var(--d1)"></i><i style="background:var(--d2)"></i><i style="background:var(--d3)"></i><i style="background:var(--d4)"></i><span class="pin" id="pin"></span></div>
-  <div class="sl"><span>Menos</span><span>Más</span></div>
+  <div class="scale esp"><span class="pin" id="pin"></span></div>
+  <div class="sl esl"><span>Pocas</span><span>Algunas</span><span>Varias</span><span>Muchas</span></div><div class="sl esl x"><span>&lt; 0,5</span><span>0,5–2</span><span>2–5</span><span>&gt; 5 part./mL</span></div>
   <p class="explain s">El número cuenta cuántas partículas parecidas a plástico se observaron en el agua de nuestras placas. Es una clasificación presuntiva: solo un análisis químico, como el Raman, confirma si son plástico. No mide lo que respiras ni indica un riesgo para la salud.</p>
   <p class="explain x">part./mL en el agua de la placa; rangos de referencia del proyecto 0,5 · 2 · 5, sin validación sanitaria, para comparar sectores y campañas. Mide deposición, no concentración en volumen de aire ni exposición.</p>
   <ul id="lvRec"></ul></div>
@@ -443,6 +455,7 @@ table.rub td{vertical-align:top;font-size:.85rem}
   <p class="note" id="aqSrc"></p></div>
  <div class="card" id="iPron"><h2 id="pronH">Pronóstico · 5 días</h2><p class="res" id="pronQ"></p><h3 id="pronH2">Próximas 24 horas · MP10</h3><div class="hrs" id="pronHr" tabindex="0" role="list"></div><div class="scroll"><table class="pron" id="pronT"></table></div><p class="note" id="pronSrc"></p></div>
  <div class="card" id="iClima"><h2 id="wxH">Clima ahora · Copiapó</h2><div class="tiles" id="wx"></div><p class="note" id="wxSrc"></p></div>
+ </div>
 </section>
 
 <!-- MAPA -->
@@ -633,6 +646,9 @@ table.rub td{vertical-align:top;font-size:.85rem}
 </main>
 
 <dialog id="set"><h2>Ajustes y unidades</h2>
+ <h3>Resultado del inicio</h3><div class="seg" data-k="v"><button data-v="auto">Automático</button><button data-v="color">Colores</button><button data-v="num">Números</button></div><p class="note">Automático: colores en modo Simple y números en Experto.</p>
+ <h3>Visión</h3><div class="seg" data-k="cb"><button data-v="no">Colores habituales</button><button data-v="si">Modo daltónico</button></div><p class="note">El modo daltónico cambia el verde, amarillo, naranja y rojo por una escala de amarillo a rojo oscuro que se distingue por lo clara u oscura. Cada color siempre va con su nombre.</p>
+ <h3>Tamaño de letra</h3><div class="seg" data-k="tx"><button data-v="n">Normal</button><button data-v="g">Grande</button></div>
  <h3>Temperatura</h3><div class="seg" data-k="t"><button data-v="c">°C</button><button data-v="f">°F</button></div>
  <h3>Viento</h3><div class="seg" data-k="w"><button data-v="kmh">km/h</button><button data-v="ms">m/s</button><button data-v="mph">mph</button><button data-v="kt">nudos</button></div>
  <h3>Partículas</h3><div class="seg" data-k="c"><button data-v="ml">part./mL</button><button data-v="l">part./L</button></div>
@@ -646,6 +662,13 @@ table.rub td{vertical-align:top;font-size:.85rem}
  <div class="qrbox qrbig" id="qrOut"></div><p class="mute" id="qrTxt" style="text-align:center;word-break:break-all;font-size:.85rem"></p>
  <details id="qrOpt"><summary>Más opciones</summary><label for="qUrl">Enlace</label><input id="qUrl" inputmode="url"><button type="button" class="sec" id="qPrint">Imprimir el QR</button><p class="note" id="qNote"></p></details>
  <button type="button" id="qrDlgX">Cerrar</button></dialog>
+<dialog id="bienv" aria-labelledby="bienvT"><h2 id="bienvT">¿Primera vez en MicroAlerta?</h2><p>Te mostramos la app en un minuto: qué significa el resultado, dónde ver más y cómo participar.</p>
+ <button id="bienvSi">Empezar el recorrido</button><button class="sec" id="bienvNo">Ahora no</button><p class="note">Puedes hacerlo cuando quieras desde el menú ☰.</p></dialog>
+<dialog id="prefs" aria-labelledby="prefsT"><h2 id="prefsT">Ajusta la app a ti</h2><p class="mute">Puedes cambiarlo cuando quieras en el menú ☰ · Ajustes.</p>
+ <h3>Idioma</h3><div class="seg" id="prefL" role="group" aria-label="Idioma"><button type="button" data-l="es">Español</button><button type="button" data-l="en">English</button></div>
+ <h3>¿Distingues bien el rojo del verde?</h3><div class="seg" data-k="cb"><button data-v="no">Sí</button><button data-v="si">No: modo daltónico</button></div>
+ <h3>Tamaño de letra</h3><div class="seg" data-k="tx"><button data-v="n">Normal</button><button data-v="g">Grande</button></div>
+ <button id="prefsOk">Listo</button></dialog>
 <dialog id="presPick"><h2>Modo presentación</h2><p class="mute">Un recorrido guiado por la app con los puntos clave de cada pantalla y quién los presenta.</p>
  <button data-r="corta">Ruta corta · 3 minutos</button><button class="sec" data-r="larga">Ruta completa · 10 minutos</button>
  <p class="note">Avanza con las flechas del teclado o los botones. Esc para salir.</p><button class="sec" id="presNo">Cancelar</button></dialog>
@@ -677,9 +700,9 @@ const EN={
 "Con luz azul y un filtro naranjo, los plásticos brillan. El microscopio fotografía el disco en una cuadrícula y MicroAlerta Scan cuenta lo que brilla, desde 20 µm.":"Under blue light with an orange filter, plastics glow. The microscope photographs the disc in a grid and MicroAlerta Scan counts what glows, from 20 µm.",
 "En el piloto se usaron Lugol y azul de metileno para descartar material orgánico. El agua oxigenada al 30 % y la acetona del tinte las maneja solo un adulto, con lentes y guantes de nitrilo.":"The pilot used Lugol and methylene blue to rule out organic matter. The 30% hydrogen peroxide and the stain's acetone are handled only by an adult, with glasses and nitrile gloves.",
 "Procesa, tiñe y fotografía el disco":"Process, stain and photograph the disc",
-"Nuestro entorno.":"Our environment.","Nuestra ciencia.":"Our science.","Los conteos de partículas son datos de ejemplo":"Particle counts are sample data","Nivel de explicación":"Level of explanation","Simple":"Simple","Experto":"Expert","Modo presentación":"Presentation mode","Ajustes y unidades":"Settings and units","Ajustes y cuenta":"Settings and account","Cambiar idioma":"Change language",
+"Nuestro entorno.":"Our environment.","Recorrido guiado":"Guided tour","¿Primera vez en MicroAlerta?":"First time on MicroAlerta?","Te mostramos la app en un minuto: qué significa el resultado, dónde ver más y cómo participar.":"We'll show you the app in a minute: what the result means, where to see more and how to take part.","Empezar el recorrido":"Start the tour","Ahora no":"Not now","Puedes hacerlo cuando quieras desde el menú ☰.":"You can take it any time from the ☰ menu.","Desliza hacia arriba para ver más":"Swipe up to see more","Volver a la animación":"Back to the animation","Nuestra ciencia.":"Our science.","Los conteos de partículas son datos de ejemplo":"Particle counts are sample data","Nivel de explicación":"Level of explanation","Simple":"Simple","Experto":"Expert","Modo presentación":"Presentation mode","Ajustes y unidades":"Settings and units","Resultado del inicio":"Home result","Visión":"Vision","Colores habituales":"Usual colours","Modo daltónico":"Colour-blind mode","El modo daltónico cambia el verde, amarillo, naranja y rojo por una escala de amarillo a rojo oscuro que se distingue por lo clara u oscura. Cada color siempre va con su nombre.":"Colour-blind mode replaces green, yellow, orange and red with a yellow-to-dark-red scale you can tell apart by how light or dark it is. Each colour always comes with its name.","Tamaño de letra":"Text size","Ajusta la app a ti":"Make the app yours","Puedes cambiarlo cuando quieras en el menú ☰ · Ajustes.":"You can change this any time in the ☰ menu · Settings.","Idioma":"Language","¿Distingues bien el rojo del verde?":"Can you tell red from green easily?","Sí":"Yes","No: modo daltónico":"No: colour-blind mode","Normal":"Normal","Grande":"Large","Automático":"Automatic","Colores":"Colours","Números":"Numbers","Automático: colores en modo Simple y números en Experto.":"Automatic: colours in Simple mode and numbers in Expert mode.","Ajustes y cuenta":"Settings and account","Cambiar idioma":"Change language",
 "¿Qué cae del cielo en Copiapó?":"What is falling from the sky in Copiapó?","Deposición de partículas compatibles con microplásticos · máximo entre puntos":"Deposition of microplastic-compatible particles · maximum across sites",
-"Cómo leer este resultado":"How to read this result","Menos":"Fewer","Más":"More",
+"Cómo leer este resultado":"How to read this result","< 0,5":"< 0.5","0,5–2":"0.5–2","> 5 part./mL":"> 5 part./mL","Verde":"Green","Amarillo":"Yellow","Naranja":"Orange","Rojo":"Red",
 "El número cuenta cuántas partículas parecidas a plástico se observaron en el agua de nuestras placas. Es una clasificación presuntiva: solo un análisis químico, como el Raman, confirma si son plástico. No mide lo que respiras ni indica un riesgo para la salud.":"The number tells how many plastic-like particles were observed in the water of our dishes. It is a presumptive classification: only a chemical analysis, such as Raman, confirms whether they are plastic. It does not measure what you breathe or indicate a health risk.",
 "part./mL en el agua de la placa; rangos de referencia del proyecto 0,5 · 2 · 5, sin validación sanitaria, para comparar sectores y campañas. Mide deposición, no concentración en volumen de aire ni exposición.":"part./mL in the dish water; the project's reference ranges 0.5 · 2 · 5, with no health validation, for comparing sites and campaigns. It measures deposition, not airborne concentration or exposure.",
 "¿Dónde cae más en el colegio?":"Where does most fall at school?","Última campaña, seis sectores del piloto.":"Latest campaign, the six pilot sites.","Verlo en el mapa":"See it on the map","Así se ve en el microscopio":"What it looks like under the microscope","Fotos reales de nuestras placas, sin retoque.":"Real, unedited photos of our dishes.","Ver la galería completa":"See the full gallery","Placa Petri · 24 h":"Petri dish · 24 h","Nota":"Note","En simple":"In short",
@@ -847,11 +870,11 @@ function startTranslator(){if(LANG!="en")return;trNode(document.body);document.t
 const T=s=>LANG=="en"?tr(s):s;
 const $=i=>document.getElementById(i),RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
 // ---------- Rangos de referencia de la deposición (cantidad observada, no riesgo) ----------
-// Un solo tono de claro a oscuro: rojo y verde se leerían como peligroso o seguro, y estos rangos no lo dicen.
-const L=[{n:"Pocas",s:"Pocas partículas compatibles",max:.5,c:"--d1",r:["Un valor bajo también es un dato: regístralo igual.","Mantén las placas activas para seguir la serie."]},
-{n:"Algunas",s:"Algunas partículas compatibles",max:2,c:"--d2",r:["Compáralo con la campaña anterior y con los otros sectores.","Sigue registrando para ver si se repite."]},
-{n:"Varias",s:"Varias partículas compatibles",max:5,c:"--d3",r:["Revisa la placa control y las réplicas antes de sacar conclusiones.","Anota el viento y lo que había cerca del punto ese día."]},
-{n:"Muchas",s:"Muchas partículas compatibles",max:1e9,c:"--d4",r:["Repite la medición con réplicas y control para confirmar el dato.","Comparte el resultado con tu curso y con el equipo."]}];
+// Del verde al rojo, como un trozo del espectro visible; el nombre del rango acompaña siempre al color.
+const L=[{n:"Pocas",k:"Verde",ke:"Green",s:"Pocas partículas compatibles",max:.5,c:"--l1",r:["Un valor bajo también es un dato: regístralo igual.","Mantén las placas activas para seguir la serie."]},
+{n:"Algunas",k:"Amarillo",ke:"Yellow",s:"Algunas partículas compatibles",max:2,c:"--l2",r:["Compáralo con la campaña anterior y con los otros sectores.","Sigue registrando para ver si se repite."]},
+{n:"Varias",k:"Naranja",ke:"Orange",s:"Varias partículas compatibles",max:5,c:"--l3",r:["Revisa la placa control y las réplicas antes de sacar conclusiones.","Anota el viento y lo que había cerca del punto ese día."]},
+{n:"Muchas",k:"Rojo",ke:"Red",s:"Muchas partículas compatibles",max:1e9,c:"--l4",r:["Repite la medición con réplicas y control para confirmar el dato.","Comparte el resultado con tu curso y con el equipo."]}];
 const lv=c=>L.findIndex(l=>c<l.max),cs=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim(),lc=v=>cs(L[lv(v)].c),cv=n=>`var(${n})`;
 // ---------- Calidad del aire ----------
 const AQ=[{n:"Bueno",c:"--l1",p25:50,p10:130,r:["Puedes realizar actividades al aire libre con normalidad."]},
@@ -867,7 +890,7 @@ const SEC=[mk("Laboratorio",-27.388324,-70.311922,[.2,.35,.3,.4,.35],"col"),mk("
 const REG=[mk("Copiapó centro",-27.366,-70.332,[.9,1.2,1.1,1.6,1.45],"reg"),mk("Tierra Amarilla",-27.48,-70.27,[1.6,2.2,1.9,2.9,2.6],"reg"),mk("Caldera",-27.067,-70.818,[.2,.3,.25,.4,.35],"reg"),mk("Bahía Inglesa",-27.105,-70.855,[.1,.15,.12,.2,.18],"reg"),mk("Chañaral",-26.348,-70.62,[.5,.7,.6,.9,.8],"reg"),mk("Vallenar",-28.576,-70.76,[.4,.55,.5,.7,.62],"reg"),mk("Huasco",-28.466,-71.22,[.12,.18,.15,.22,.2],"reg")];
 const ALL=[...SEC,...REG];
 // ---------- Estado ----------
-let WLIVE=null,S={t:"c",w:"kmh",c:"ml"},MODE="simple",W={t:24,h:41,w:16,g:24,p:0,d:250},LY="corr",SEL=ALL.indexOf(SEC[4]),mine=[],steps=[];
+let WLIVE=null,S={t:"c",w:"kmh",c:"ml",v:"auto",cb:"no",tx:"n"},MODE="simple",W={t:24,h:41,w:16,g:24,p:0,d:250},LY="corr",SEL=ALL.indexOf(SEC[4]),mine=[],steps=[];
 try{Object.assign(S,JSON.parse(localStorage.getItem("ma_set")||"{}"));mine=JSON.parse(localStorage.getItem("ma_rep")||"[]");steps=JSON.parse(localStorage.getItem("ma_steps")||"[]");MODE=localStorage.getItem("ma_mode")||"simple"}catch(e){}
 const n2=(v,d=2)=>v.toLocaleString(LOC,{minimumFractionDigits:d,maximumFractionDigits:d});
 const fT=v=>S.t=="c"?Math.round(v)+" °C":Math.round(v*9/5+32)+" °F";
@@ -880,10 +903,14 @@ const recs=i=>"<li>"+L[i].r.join("</li><li>")+"</li>";
 // ---------- Render ----------
 // Los resultados salen solo de los datos de campaña (o de ejemplo). Los reportes aprobados son observaciones ciudadanas y van en su propia capa del mapa.
 const obsPorPunto=()=>{const o={};[...(REPS||[]),...mine].filter(r=>r.estado=="aprobado"&&!/blanco/i.test(r.tipo||"")).forEach(r=>(o[r.punto]=o[r.punto]||[]).push(r));return o};
-function render(){if(READY){renderQR();renderRaman();renderMuestreo();renderEquipo();renderWorld();renderNext()}
+function render(){document.documentElement.classList.toggle("dalt",S.cb=="si");document.documentElement.classList.toggle("grande",S.tx=="g");if(READY){renderQR();renderRaman();renderMuestreo();renderEquipo();renderWorld();renderNext()}
  const mx=Math.max(...SEC.map(p=>p.c)),k=lv(mx),lo=k?L[k-1].max:0,hi=L[k].max>1e8?8:L[k].max,top=SEC.find(p=>p.c==mx);
- $("hLv").textContent=n2(mx);
- $("hSub").textContent=MODE=="simple"?B0(`partículas compatibles por mL de agua en el sector ${top.n}, el que tuvo más registros en la campaña.`,`compatible particles per mL of water at the ${T(top.n)} site, the one with the most records this campaign.`):B0(`part./mL en ${top.n}: máximo de ${SEC.length} sectores${top.cp?"":", datos de ejemplo"}.`,`part./mL at ${T(top.n)}: highest of ${SEC.length} sites${top.cp?"":", sample data"}.`);
+ // colores en Simple y números en Experto, salvo que Ajustes diga otra cosa
+ const num=S.v=="num"||(S.v!="color"&&MODE!="simple"),dm=top.cp?"":B0(", datos de ejemplo",", sample data");
+ $("hDot").style.background=cv(L[k].c);const cb=S.cb=="si"; // en modo daltónico los colores no son verde…rojo: se nombra la cantidad
+ $("hLv").textContent=num?n2(mx):cb?B0(L[k].n,T(L[k].n)):B0(L[k].k,L[k].ke);
+ $("hSub").textContent=MODE=="simple"?(num?B0(`partículas compatibles por mL de agua en el sector ${top.n}, el que tuvo más registros en la campaña.`,`compatible particles per mL of water at the ${T(top.n)} site, the one with the most records this campaign.`):cb?B0(`partículas compatibles: donde más se registraron fue en el sector ${top.n}.`,`compatible particles: the most were recorded at the ${T(top.n)} site.`):B0(`${L[k].s}: donde más se registraron fue en el sector ${top.n}.`,`${T(L[k].s)}: the most were recorded at the ${T(top.n)} site.`))
+  :(num?B0(`part./mL en ${top.n}: máximo de ${SEC.length} sectores${dm}.`,`part./mL at ${T(top.n)}: highest of ${SEC.length} sites${dm}.`):B0(`${L[k].s} (${fC(mx)}) en ${top.n}: máximo de ${SEC.length} sectores${dm}.`,`${T(L[k].s)} (${fC(mx)}) at ${T(top.n)}: highest of ${SEC.length} sites${dm}.`));
  $("hChips").innerHTML=`<span>Viento ${dN(W.d)} · ${fW(W.w)}</span><span>${fT(W.t)}</span><span>Campaña ${SEC[0].cp?esc(SEC[0].cp[SEC[0].cp.length-1]):CAMP[CAMP.length-1]+" 2026"}</span>${UPD?`<span>${B0("Actualizado","Updated")} ${UPD}</span>`:""}`;
  $("pin").style.left=`calc(${(k+Math.min(1,(mx-lo)/(hi-lo)))*25}% - 2px)`;$("lvRec").innerHTML=recs(k);
  $("rank").innerHTML=SEC.slice().sort((a,b)=>b.c-a.c).map(p=>`<div class="rkc" style="--c:${cv(L[lv(p.c)].c)}"><b>${n2(p.c)}</b><span>${p.n}</span><small>${L[lv(p.c)].n}</small><i style="width:${Math.max(4,p.c/mx*100)}%"></i></div>`).join("");
@@ -967,19 +994,23 @@ const PAIS=[{t:"Desierto florido",e:"Flowering desert",x:"Desierto florido · Pa
  {t:"Valle de Copiapó",e:"Copiapó valley",x:"El valle de Copiapó de noche, con sus parronales y el río",xe:"The Copiapó valley at night, with its vineyards and river",d:valle},
  {t:"Laguna Verde",e:"Laguna Verde",x:"Laguna Verde y el Nevado Ojos del Salado, el volcán más alto del mundo",xe:"Laguna Verde and Nevado Ojos del Salado, the world's highest volcano",d:altiplano},
  {t:"Dunas de Atacama",e:"Atacama dunes",x:"Dunas del desierto de Atacama",xe:"Dunes of the Atacama Desert",d:desert}];
-let PSC=0,SCN=null;try{const v=localStorage.getItem("ma_pais");PSC=v==null?0:(+v+1)%PAIS.length||0;localStorage.setItem("ma_pais",PSC)}catch(e){}
-function paintScene(){const r=sky.getBoundingClientRect(),d=devicePixelRatio||1,p=PAIS[PSC],b=$("paisB");
- SCN=document.createElement("canvas");SCN.width=Math.max(1,r.width*d);SCN.height=Math.max(1,r.height*d);const g=SCN.getContext("2d");g.setTransform(d,0,0,d,0,0);p.d(g,r.width,r.height);
- b.innerHTML=`<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 20 6-10 4 6 3-4 5 8z"/></svg><span>${B0(p.t,p.e)}</span>`;
- b.title=B0(p.x,p.xe);b.setAttribute("aria-label",B0(`Paisaje: ${p.x}. Ver otro paisaje de Atacama`,`Landscape: ${p.xe}. Show another Atacama landscape`))}
-$("paisB").onclick=()=>{PSC=(PSC+1)%PAIS.length;save("ma_pais",String(PSC));paintScene();if(RM)frame()};
+// Cambian solos cada 3 s, en bucle y con un fundido; el rótulo pausa y reanuda. Con movimiento reducido no cambian solos: el rótulo pasa al siguiente.
+let PSC=0,SCN=null,NXT=null,FT0=0,LAST=0,ROT=!RM;try{const v=localStorage.getItem("ma_pais");PSC=v==null?0:(+v+1)%PAIS.length||0;localStorage.setItem("ma_pais",PSC)}catch(e){}
+function paintOne(i){const r=sky.getBoundingClientRect(),d=devicePixelRatio||1,c=document.createElement("canvas");c.width=Math.max(1,r.width*d);c.height=Math.max(1,r.height*d);if(!r.width||!r.height)return c;const g=c.getContext("2d");g.setTransform(d,0,0,d,0,0);PAIS[i].d(g,r.width,r.height);return c} // oculto (otra pestaña): no hay nada que dibujar
+function paisCap(){const p=PAIS[PSC],b=$("paisB"),ic=RM?'<path d="m3 20 6-10 4 6 3-4 5 8z"/>':ROT?'<path d="M8 5v14M16 5v14"/>':'<path d="M7 4v16l13-8z"/>';
+ b.innerHTML=`<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg><span>${B0(p.t,p.e)}</span>`;b.title=B0(p.x,p.xe);
+ b.setAttribute("aria-label",RM?B0(`Paisaje: ${p.x}. Ver otro paisaje de Atacama`,`Landscape: ${p.xe}. Show another Atacama landscape`):ROT?B0(`Paisaje: ${p.x}. Pausar los paisajes`,`Landscape: ${p.xe}. Pause the landscapes`):B0(`Paisaje: ${p.x}. Seguir mostrando paisajes`,`Landscape: ${p.xe}. Resume the landscapes`))}
+function paintScene(){SCN=paintOne(PSC);NXT=null;LAST=performance.now();paisCap()}
+$("paisB").onclick=()=>{if(RM){PSC=(PSC+1)%PAIS.length;paintScene();frame();return}ROT=!ROT;LAST=performance.now();paisCap()};
 function frame(){const r=sky.getBoundingClientRect(),w=r.width,h=r.height;cx2.clearRect(0,0,w,h);
  STARS.forEach(s=>{cx2.globalAlpha=.4+.5*Math.abs(Math.sin(s.a+=.01));cx2.fillStyle="#f3f0e8";cx2.beginPath();cx2.arc(s.x,s.y,s.r,0,7);cx2.fill()});cx2.globalAlpha=1;
  const to=(W.d+180)%360*Math.PI/180,drift=Math.sin(to)*(.25+W.w/40),dishY=h-70;
  PART.forEach(p=>{if(!RM){p.y+=p.s;p.x+=drift*p.s;if(p.y>dishY+4||p.x<-10||p.x>w+10){p.y=-6;p.x=Math.random()*w}}
   cx2.fillStyle=p.pl?"#ffc46b":"#f3f0e8";cx2.globalAlpha=.85;cx2.beginPath();
   if(p.z>2.2){cx2.ellipse(p.x,p.y,p.z*1.6,.9,to,0,7)}else cx2.arc(p.x,p.y,p.z,0,7);cx2.fill()});cx2.globalAlpha=1;
+ const now=performance.now();if(ROT&&!NXT&&w>0&&now-LAST>3000){NXT=paintOne((PSC+1)%PAIS.length);FT0=now}
  if(SCN)cx2.drawImage(SCN,0,0,w,h);
+ if(NXT){const t=Math.min(1,(now-FT0)/900);cx2.globalAlpha=t;cx2.drawImage(NXT,0,0,w,h);cx2.globalAlpha=1;if(t>=1){SCN=NXT;NXT=null;PSC=(PSC+1)%PAIS.length;LAST=now;paisCap()}}
  const dx=w*.72;cx2.strokeStyle="rgba(243,240,232,.9)";cx2.lineWidth=2;cx2.fillStyle="rgba(150,210,230,.35)";cx2.beginPath();cx2.ellipse(dx,dishY,38,8,0,0,7);cx2.fill();cx2.stroke();
  if(!RM)requestAnimationFrame(frame)}
 // ---------- Gráfico ----------
@@ -1082,8 +1113,12 @@ function drawMap(){
   if(LY=="vec"){const g=Math.atan2(-un,ue);[2.6,-2.6].forEach(o=>h+=`<line x1="${x2}" y1="${y2}" x2="${x2+Math.cos(g+o)*6}" y2="${y2+Math.sin(g+o)*6}" stroke="${wc}" stroke-width="1.6" opacity="${sat?.75:.45}" stroke-linecap="round"/>`)}}}
  h+=window.MA_mapLayers?MA_mapLayers({near,mid,sat,str,real}):"";
  // puntos
- const LABS=[];pts.forEach(p=>{const idx=ALL.indexOf(p),[x,y]=SLL(p.la,p.lo),r=idx==SEL?10:7.5;
-  h+=`<g data-p="${idx}" style="cursor:pointer" tabindex="0" role="button" aria-label="${p.n}, ${fC(p.c)}"><circle cx="${x}" cy="${y}" r="22" fill="transparent"/><circle cx="${x}" cy="${y+1.5}" r="${r}" fill="#000" opacity=".25"/><circle cx="${x}" cy="${y}" r="${r}" fill="${cv(L[lv(p.c)].c)}" stroke="${idx==SEL?"var(--ink)":"#fff"}" stroke-width="3"/></g>`;LABS.push({x,y,t:p.n,r,sel:idx==SEL})});
+ // cada punto es una etiqueta del color de su rango con su valor; si choca con otra, se corre y queda unida al punto con una línea
+ const LABS=[],PIL=[];window.MX_PIL={};if(!near){const[sx,sy]=SLL(COL.la,COL.lo);PIL.push([sx-11,sy-11,sx+11,sy+11])} // el cuadrado del colegio no queda tapado
+ pts.forEach(p=>{const idx=ALL.indexOf(p),[x0,y0]=SLL(p.la,p.lo),sel=idx==SEL,t=n2(p.c),w=t.length*7+14,i=lv(p.c);let x=x0,y=y0;
+  for(const[dx,dy]of[[0,0],[0,-26],[0,26],[w+6,0],[-w-6,0],[w+6,-26],[-w-6,-26]]){const b=[x0+dx-w/2-2,y0+dy-12,x0+dx+w/2+2,y0+dy+12];if(!PIL.some(o=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1])){x=x0+dx;y=y0+dy;break}}
+  PIL.push([x-w/2-2,y-12,x+w/2+2,y+12]);MX_PIL[p.n]=[x,y,w];
+  h+=`<g data-p="${idx}" style="cursor:pointer" tabindex="0" role="button" aria-label="${esc(T(p.n))}, ${fC(p.c)}, ${esc(T(L[i].n))}">${x!=x0||y!=y0?`<line x1="${x0}" y1="${y0}" x2="${x}" y2="${y}" stroke="var(--ink)" stroke-width="1.5" opacity=".7"/><circle cx="${x0}" cy="${y0}" r="3" fill="var(--ink)"/>`:""}<rect x="${x-w/2-4}" y="${y-14}" width="${w+8}" height="28" fill="transparent"/><rect x="${x-w/2}" y="${y-10+1.5}" width="${w}" height="20" rx="10" fill="#000" opacity=".2"/><rect x="${x-w/2}" y="${y-10}" width="${w}" height="20" rx="10" fill="${cv(L[i].c)}" stroke="${sel?"var(--ink)":"#fff"}" stroke-width="${sel?3:2}"/><text x="${x}" y="${y+4.5}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--t${i+1})" pointer-events="none">${t}</text></g>`;LABS.push({x,y,t:p.n,r:w/2,sel})});
  if(!near&&window.MA_LAY_RED!==false)(window.MA_SCH||[]).forEach(sc=>{const[x,y]=SLL(sc.la,sc.lo);h+=`<g data-x="sch:${esc(sc.n)}" style="cursor:pointer" tabindex="0" role="button" aria-label="${esc(sc.n)}"><circle cx="${x}" cy="${y}" r="14" fill="transparent"/><title>${esc(sc.n)}</title><rect x="${x-6}" y="${y-6}" width="12" height="12" rx="3" fill="var(--sf)" stroke="var(--tq)" stroke-width="3"/></g>`});
  if(!near){const[x,y]=SLL(COL.la,COL.lo),mx=Math.max(...SEC.map(s=>s.c));
   h+=`<g data-col="1" style="cursor:pointer" tabindex="0" role="button" aria-label="Colegio Cervantino: acercar"><circle cx="${x}" cy="${y}" r="16" fill="transparent"/><rect x="${x-8}" y="${y-8}" width="16" height="16" rx="4" fill="${cv(L[lv(mx)].c)}" stroke="var(--ink)" stroke-width="2"/></g>`;LABS.unshift({x,y,t:"Colegio Cervantino",r:9,pref:1,sel:true})}
@@ -1531,11 +1566,11 @@ function presShow(){document.querySelectorAll(".spot").forEach(e=>e.classList.re
  const el=$(st.el);if(el){el.hidden=false;el.classList.add("spot");setTimeout(()=>el.scrollIntoView({behavior:RM?"auto":"smooth",block:"start"}),60)}
  if(st.go)setTimeout(st.go,400);
  $("pStep").textContent=`${PS.i+1} de ${PS.r.s.length}`;$("pBar").style.width=((PS.i+1)/PS.r.s.length*100)+"%";
- $("pH").textContent=st.t;$("pWho").textContent="Presenta: "+st.w;$("pPts").innerHTML=st.p.map(x=>`<li>${x}</li>`).join("");
+ $("pH").textContent=st.t;$("pWho").textContent=PS.r.guia?"":"Presenta: "+st.w;$("pPts").innerHTML=(typeof st.p=="function"?st.p():st.p).map(x=>`<li>${x}</li>`).join("");
  $("pPrev").disabled=PS.i==0;$("pNext").textContent=PS.i==PS.r.s.length-1?"Terminar":"Siguiente →"}
-function presStart(r){$("presPick").close();PS={r:ROUTES[r],i:0,t0:Date.now()};$("pres").hidden=false;presShow();
+function presStart(r){$("presPick").close();PS={r:ROUTES[r],i:0,t0:Date.now()};$("pres").hidden=false;$("pTime").textContent="";presShow();if(PS.r.guia)return;
  PS.timer=setInterval(()=>{const s=Math.floor((Date.now()-PS.t0)/1000),m=PS.r.min*60;$("pTime").textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")} de ${PS.r.min}:00`;$("pTime").style.color=s>m?"#ffb4a8":""},500)}
-function presEnd(){if(!PS)return;clearInterval(PS.timer);PS=null;$("pres").hidden=true;document.querySelectorAll(".spot").forEach(e=>e.classList.remove("spot"));renderReports()}
+function presEnd(){if(!PS)return;if(PS.r.guia){save("ma_tour","1");setTimeout(prefsAsk,300)}clearInterval(PS.timer);PS=null;$("pres").hidden=true;document.querySelectorAll(".spot").forEach(e=>e.classList.remove("spot"));renderReports()}
 $("presBtn").onclick=()=>{hmClose();$("presPick").showModal()};$("presNo").onclick=()=>$("presPick").close();
 $("presPick").querySelectorAll("button[data-r]").forEach(b=>b.onclick=()=>presStart(b.dataset.r));
 $("pNext").onclick=()=>{if(!PS)return;if(PS.i>=PS.r.s.length-1)return presEnd();PS.i++;presShow()};$("pPrev").onclick=()=>{if(PS&&PS.i>0){PS.i--;presShow()}};$("pEnd").onclick=presEnd;
@@ -1796,7 +1831,7 @@ schApply(ld("ma_sch",[]));{const c=ld("ma_camp",null);if(c&&c.camps)campApply(c)
 (()=>{const T3={mapa:[B("Mapa de Atacama","Atacama map"),B("Dónde cae, hacia dónde viaja y cómo cambia.","Where it falls, where it travels and how it changes.")],reportar:[B("Reportar","Report"),B("Sube lo que contaste al microscopio.","Upload what you counted under the microscope.")],aprende:[B("Aprende","Learn"),B("Juegos, protocolo y glosario.","Games, protocol and glossary.")],proyecto:[B("El proyecto","The project"),B("La pregunta, el método y lo que encontramos.","The question, the method and what we found.")]};
  const dn='<svg viewBox="0 0 390 72" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20 L30 15 L58 19 L90 11 L118 16 L150 9 L184 15 L214 10 L246 16 L280 11 L312 17 L346 12 L390 16 V72 H0Z" fill="rgba(38,62,98,.9)"/><path d="M0 29 C60 23 120 25 190 30 S310 24 390 28 V72 H0Z" fill="#9a5126"/><path d="M0 36 C70 31 150 33 230 37 S340 32 390 35 V72 H0Z" fill="#c0692e"/><path d="M0 44 C80 39 160 41 240 45 S340 40 390 43 V72 H0Z" fill="#f0a63e"/></svg>';
  Object.entries(T3).forEach(([id,[t,d]])=>{const sec=$(id);if(!sec)return;sec.insertAdjacentHTML("afterbegin",`<div class="band"><h1>${t}</h1><p>${d}</p>${dn}</div><div class="sheetcap"></div>`)});
- const h=$("hero");if(h)h.insertAdjacentHTML("afterend",'<div class="sheetcap"></div>')})();
+ })();
 
 // ---------- v19: arrastrar fichas y fotos, QR en el menú ----------
 function dragScroll(el){if(!el)return;let x0=0,s0=0,down=false,moved=false;
@@ -1849,7 +1884,7 @@ window.MA_mapLayers=o=>{let h="";window.MX_OCC=[];
   h+=`<g data-x="src:${i}" style="cursor:pointer" tabindex="0" role="button" aria-label="${esc(B(f.n,f.ne))}"><circle cx="${x}" cy="${y}" r="16" fill="transparent"/><rect x="${x-6}" y="${y-6}" width="12" height="12" transform="rotate(45 ${x} ${y})" fill="${c}" stroke="#fff" stroke-width="2"/></g>`});
  if(MX.lay.aire&&MX.aq){const occ=REG.map(p=>{const[x,y]=SLL(p.la,p.lo);return[x-10,y-10,x+10,y+10]});{const[x,y]=SLL(COL.la,COL.lo);occ.push([x-10,y-10,x+10,y+10])}
   const hit=b=>occ.some(o=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1]);
-  MX.aq.forEach((a,i)=>{const[x,y]=SLL(a.la,a.lo);if(out(x,y))return;const L0=aqOf(a),tc=L0==AQ[1]?"#2b2100":"#fff";
+  MX.aq.forEach((a,i)=>{const[x,y]=SLL(a.la,a.lo);if(out(x,y))return;const L0=aqOf(a),ai=AQ.indexOf(L0),tc=ai<4?`var(--t${ai+1})`:"#fff";
    let bx=x,by=y-22;for(const[dx,dy]of[[0,0],[0,-20],[34,-6],[-34,-6],[34,-26],[-34,-26],[0,-40]]){const b=[x+dx-16,y-31+dy,x+dx+16,y-12+dy];if(!hit(b)){bx=x+dx;by=y-22+dy;break}}
    occ.push([bx-16,by-9,bx+16,by+10]);window.MX_OCC.push([bx-16,by-9,bx+16,by+10]);
    h+=`<g data-x="aq:${i}" style="cursor:pointer" tabindex="0" role="button" aria-label="${esc(B(`Calidad del aire en ${a.n}: ${L0.n}`,`Air quality in ${a.n}: ${T(L0.n)}`))}"><line x1="${x}" y1="${y}" x2="${bx}" y2="${by+9}" stroke="#0f2b4c" stroke-width="1.5" opacity=".7"/><circle cx="${x}" cy="${y}" r="2.5" fill="#0f2b4c"/><rect x="${bx-15}" y="${by-9}" width="30" height="19" rx="5" fill="${cv(L0.c)}" stroke="#fff" stroke-width="1.5"/><text x="${bx}" y="${by+4.5}" text-anchor="middle" font-size="11.5" font-weight="700" fill="${tc}" pointer-events="none">${Math.round(a.p25)}</text></g>`})}
@@ -1858,8 +1893,8 @@ window.MA_mapLayers=o=>{let h="";window.MX_OCC=[];
 window.MA_mapTop=o=>{let h="";
  // un círculo con el número de reportes revisados, al lado del punto (en la vista lejana, los del colegio se suman en su cuadrado)
  if(MX.lay.obs){const ob=obsPorPunto();(o.near?SEC:[...REG,{n:"*",la:COL.la,lo:COL.lo}]).forEach(p=>{const n=p.n=="*"?SEC.reduce((a,q)=>a+(ob[q.n]||[]).length,0):(ob[p.n]||[]).length;if(!n)return;
-  const[x0,y0]=SLL(p.la,p.lo),x=x0+13,y=y0-13,nm=p.n=="*"?"Colegio Cervantino":T(p.n);window.MX_OCC.push([x-9,y-9,x+9,y+9]);
-  h+=`<g data-x="obs:${esc(p.n)}" style="cursor:pointer" tabindex="0" role="button" aria-label="${esc(B(`Observaciones ciudadanas en ${nm}: ${n}`,`Citizen observations at ${nm}: ${n}`))}"><circle cx="${x}" cy="${y}" r="13" fill="transparent"/><circle cx="${x}" cy="${y}" r="8.5" fill="var(--sf)" stroke="var(--ac)" stroke-width="2.2"/><text x="${x}" y="${y+3.8}" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--ink)" pointer-events="none">${n}</text></g>`})}
+  const[x0,y0]=SLL(p.la,p.lo),q=window.MX_PIL&&MX_PIL[p.n],x=q?q[0]+q[2]/2+5:x0+13,y=q?q[1]-11:y0-13,nm=p.n=="*"?"Colegio Cervantino":T(p.n);window.MX_OCC.push([x-9,y-9,x+9,y+9]);
+  h+=`<g data-x="obs:${esc(p.n)}" style="cursor:pointer" tabindex="0" role="button" aria-label="${esc(B(`Observaciones ciudadanas en ${nm}: ${n}`,`Citizen observations at ${nm}: ${n}`))}"><circle cx="${x}" cy="${y}" r="13" fill="transparent"/><circle cx="${x}" cy="${y}" r="8.5" fill="var(--sf)" stroke="var(--ink)" stroke-width="2"/><text x="${x}" y="${y+3.8}" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--ink)" pointer-events="none">${n}</text></g>`})}
  return h};
 window.MA_mapPick=x=>{const k=x.indexOf(":"),t=x.slice(0,k),v=x.slice(k+1),box=$("mInfo");let h="";
  if(t=="aq"){const a=MX.aq&&MX.aq[+v];if(!a)return;const L0=aqOf(a),w=MX.wind&&MX.wind[COMS.findIndex(c=>c[0]==a.n)];
@@ -1867,7 +1902,7 @@ window.MA_mapPick=x=>{const k=x.indexOf(":"),t=x.slice(0,k),v=x.slice(k+1),box=$
  else if(t=="src"){const f=FUENTES[+v];if(!f)return;
   h=`<b><span class="dot" style="border-radius:2px;transform:rotate(45deg);background:${f.mp?"var(--ac)":"#8a6d3b"}"></span>${esc(B(f.n,f.ne))}</b> <span class="tag">${f.mp?B("posible fuente de microplásticos","possible microplastic source"):B("polvo y material particulado","dust and particulates")}</span><br>${esc(B(f.t,f.te))}<p class="note">${B("Ubicación aproximada y solo referencial: no hemos medido que las partículas de nuestras placas vengan de aquí.","Approximate, reference-only location: we have not measured that the particles in our dishes come from here.")}</p>`}
  else if(t=="obs"){const ob=obsPorPunto(),rs=(v=="*"?SEC.map(q=>q.n):[v]).flatMap(k=>ob[k]||[]).sort((a,b)=>(+b.t||0)-(+a.t||0));if(!rs.length)return;
-  h=`<b><span class="dot" style="background:var(--sf);border:2px solid var(--ac)"></span>${B("Observaciones ciudadanas","Citizen observations")} · ${esc(v=="*"?"Colegio Cervantino":T(v))} (${rs.length})</b><ul>${rs.slice(0,8).map(r=>`<li>${new Date(+r.t||Date.now()).toLocaleDateString(LOC,{day:"numeric",month:"short"})} · ${esc(T(r.punto))} · ${esc(T(r.tipo||""))} · ${fC(+r.conc||0)}</li>`).join("")}</ul><p class="note">${B("Reportes de la comunidad revisados por el equipo. Se muestran aparte: no cambian los resultados de las campañas.","Community reports reviewed by the team. They are shown separately: they do not change the campaign results.")}</p>`}
+  h=`<b><span class="dot" style="background:var(--sf);border:2px solid var(--ink)"></span>${B("Observaciones ciudadanas","Citizen observations")} · ${esc(v=="*"?"Colegio Cervantino":T(v))} (${rs.length})</b><ul>${rs.slice(0,8).map(r=>`<li>${new Date(+r.t||Date.now()).toLocaleDateString(LOC,{day:"numeric",month:"short"})} · ${esc(T(r.punto))} · ${esc(T(r.tipo||""))} · ${fC(+r.conc||0)}</li>`).join("")}</ul><p class="note">${B("Reportes de la comunidad revisados por el equipo. Se muestran aparte: no cambian los resultados de las campañas.","Community reports reviewed by the team. They are shown separately: they do not change the campaign results.")}</p>`}
  else if(t=="sch"){h=`<b><span class="sq" style="display:inline-block;margin-right:6px"></span>${esc(v)}</b><br>${B("Colegio de la red MicroAlerta: usa el mismo protocolo de captación.","MicroAlerta network school: it uses the same sampling protocol.")}`}
  box.innerHTML=h;box.hidden=!h};
 window.MA_selExtra=p=>{const k=SKEY[p.n];if(!k||p.g!="col")return "";const ph=GAL.filter(x=>x.sector==k&&x.cat!="muestreo"&&x.cat!="equipo");MX.ph=ph;
@@ -1879,7 +1914,7 @@ function mxLeg(){const l=$("mLeg");if(!l)return;let h="";
  if(MX.lay.aire)h+=MX.aq?`<span><i style="background:var(--l1);border-radius:3px"></i>${B("Etiquetas: MP2,5 promedio 24 h (µg/m³), color según la norma chilena","Tags: 24-h mean PM2.5 (µg/m³), coloured by the Chilean standard")}</span>`:`<span>${B("Calidad del aire por comuna: sin conexión a Open-Meteo en esta vista.","Air quality by district: no connection to Open-Meteo in this view.")}</span>`;
  if(MX.lay.fuentes)h+=`<span><i style="background:var(--ac);transform:rotate(45deg)"></i>${B("Posible fuente de microplásticos","Possible microplastic source")}</span><span><i style="background:#8a6d3b;transform:rotate(45deg)"></i>${B("Polvo y material particulado","Dust and particulates")}</span>`;
  if(MX.lay.red)h+=`<span><i style="border:3px solid var(--tq);border-radius:3px;width:6px;height:6px"></i>${B("Colegio de la red","Network school")}</span>`;
- if(MX.lay.obs&&Object.keys(obsPorPunto()).length)h+=`<span><i style="border:2px solid var(--ac);border-radius:50%;width:8px;height:8px;background:var(--sf)"></i>${B("Observaciones ciudadanas (número de reportes)","Citizen observations (number of reports)")}</span>`;
+ if(MX.lay.obs&&Object.keys(obsPorPunto()).length)h+=`<span><i style="border:2px solid var(--ink);border-radius:50%;width:8px;height:8px;background:var(--sf)"></i>${B("Observaciones ciudadanas (número de reportes)","Citizen observations (number of reports)")}</span>`;
  if(LY=="corr"&&!RM)h+=`<span>${MX.wind&&!MX.touched?B("Viento en vivo de 9 comunas (Open-Meteo)","Live wind from 9 districts (Open-Meteo)"):B("Viento según los controles de abajo","Wind from the sliders below")}</span>`;
  l.innerHTML=h;
  const n=$("mNote");if(n)n.textContent=(BASE=="str"&&window.STROK)||(BASE=="sat"&&SATOK)?B("Mapa base © Esri y colaboradores de OpenStreetMap. Los sectores del colegio están en sus techumbres reales; las zonas de dispersión son exploratorias.","Base map © Esri and OpenStreetMap contributors. School sites are on their real rooftops; the dispersion zones are exploratory."):B("Mapa esquemático dibujado para MicroAlerta: costa, ríos y rutas aproximados; plano del colegio ilustrativo.","Schematic map drawn for MicroAlerta: coast, rivers and roads are approximate; the school plan is illustrative.")}
@@ -2031,6 +2066,22 @@ Object.assign(PR,{
  l5:{tab:"reportar",el:"rTerreno",t:"Next: Campaign 2",w:C,p:["Field mode logs every dish on a phone, with replicates and blanks.","The app suggests the best day to sample from the weather forecast."]},
  l6:{tab:"proyecto",el:"pRed",t:"Any school can join",w:D,p:["School-lab materials, a shared protocol and open data.","3rd place at Expociencias Chile and regional winners of Los Creadores.","We turn data into environmental awareness."]}});
 ROUTES.liysf={min:3,s:["l1","l2","l3","l4","l5","l6"]};
+// ---------- Recorrido guiado para quien entra por primera vez (opcional) ----------
+Object.assign(PR,{
+ g1:{tab:"inicio",el:"hero",t:B("Lo que cae del cielo","What falls from the sky"),p:()=>[B("Este es el resultado de la última campaña: cuántas partículas compatibles con microplásticos cayeron en nuestras placas.","This is the latest campaign's result: how many particles compatible with microplastics fell onto our dishes."),S.cb=="si"?B("El color resume la cantidad: mientras más oscuro, más partículas, del amarillo claro (pocas) al rojo oscuro (muchas). En modo Experto verás el número en part./mL.","The colour sums up the amount: the darker, the more particles, from light yellow (few) to dark red (many). In Expert mode you'll see the number in part./mL."):B("El color resume la cantidad, del verde (pocas) al rojo (muchas). En modo Experto verás el número en part./mL.","The colour sums up the amount, from green (few) to red (many). In Expert mode you'll see the number in part./mL.")]},
+ g2:{tab:"inicio",el:"iHoja",t:B("Más información en la hoja","More information in the sheet"),p:[B("Desliza la hoja hacia arriba para ver cómo leer el resultado, dónde cae más, fotos del microscopio y las condiciones del día.","Swipe the sheet up to see how to read the result, where most falls, microscope photos and today's conditions."),B("Bájala para volver a la animación.","Pull it down to go back to the animation.")]},
+ g3:{tab:"inicio",el:"mode",t:B("Simple o Experto","Simple or Expert"),p:[B("Simple explica con palabras sencillas; Experto muestra unidades, criterios y límites del método.","Simple explains in plain words; Expert shows units, criteria and the method's limits."),B("En Ajustes (menú ☰) eliges si el inicio muestra colores o números.","In Settings (☰ menu) you choose whether the home screen shows colours or numbers.")]},
+ g4:{tab:"mapa",el:"mMapa",t:B("Mapa","Map"),p:[B("Cada etiqueta muestra el resultado de un punto, con su color. Tócala para ver más.","Each tag shows a site's result, with its colour. Tap it to see more."),B("Las capas suman las condiciones del aire, fuentes posibles, colegios y observaciones ciudadanas.","The layers add air conditions, possible sources, schools and citizen observations.")]},
+ g5:{tab:"reportar",el:"rForm",t:B("Reportar","Report"),p:[B("Si tu colegio instala placas, aquí registras lo que contaste.","If your school sets out dishes, this is where you record what you counted."),B("El equipo revisa cada reporte y lo publica como observación ciudadana.","The team reviews every report and publishes it as a citizen observation.")]},
+ g6:{tab:"aprende",el:"aJuego",t:B("Aprende","Learn"),p:[B("Juegos para reconocer partículas, un simulador y el protocolo paso a paso.","Games to recognise particles, a simulator and the step-by-step protocol."),B("Todo con materiales de un laboratorio escolar.","All with school-lab materials.")]},
+ g7:{tab:"proyecto",el:"pPregunta",t:B("Proyecto","Project"),p:[B("Quiénes somos, cómo medimos, qué encontramos y qué no sabemos todavía.","Who we are, how we measure, what we found and what we don't know yet."),B("Al final puedes sumar tu colegio a la red.","At the end you can add your school to the network.")]},
+ g8:{tab:"inicio",el:"hero",t:B("¡Listo!","All set!"),p:[B("Puedes repetir este recorrido cuando quieras desde el menú ☰.","You can take this tour again any time from the ☰ menu."),B("Nuestro entorno. Nuestra ciencia.","Our environment. Our science.")]}});
+ROUTES.guia={min:2,guia:true,s:["g1","g2","g3","g4","g5","g6","g7","g8"]};
+$("guiaBtn").onclick=()=>{hmClose();presStart("guia")};$("bienvSi").onclick=()=>{$("bienv").close();presStart("guia")};$("bienvNo").onclick=()=>{save("ma_tour","1");$("bienv").close();prefsAsk()};$("bienv").oncancel=()=>{save("ma_tour","1");setTimeout(prefsAsk,0)};
+function prefsAsk(){try{if(localStorage.getItem("ma_pref"))return}catch(e){}[...$("prefL").children].forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.l==LANG)));$("prefs").showModal()}
+$("prefsOk").onclick=()=>{save("ma_pref","1");$("prefs").close()};$("prefs").oncancel=()=>save("ma_pref","1");
+$("prefL").onclick=e=>{const l=e.target.closest("[data-l]");if(!l||l.dataset.l==LANG)return;save("ma_pref","1");save("ma_lang",l.dataset.l);const u=new URL(location.href);u.searchParams.set("lang",l.dataset.l);location.href=u.toString()};
+try{if(!localStorage.getItem("ma_tour"))setTimeout(()=>{if(!PS)$("bienv").showModal()},900)}catch(e){}
 (()=>{const pk=$("presPick"),lg=pk&&pk.querySelector('[data-r="larga"]');if(!lg)return;lg.insertAdjacentHTML("afterend",`<button type="button" class="sec" data-r="liysf">LIYSF · 3 min · English</button>`);pk.querySelector('[data-r="liysf"]').onclick=()=>presStart("liysf")})();
 function standOpen(){let d=$("standDlg");let sl=LANG=="en"?"en":"es";
  if(!d){document.body.insertAdjacentHTML("beforeend",`<dialog id="standDlg" aria-label="${B("Hoja para el stand","Stand sheet")}"><div class="seg noprint" id="stL" style="margin:0 0 12px"><button type="button" data-l="es">Español</button><button type="button" data-l="en">English</button></div><div id="stB"></div><div class="row noprint"><button type="button" id="stP"></button><button type="button" class="sec" id="stX"></button></div></dialog>`);d=$("standDlg");
@@ -2093,6 +2144,26 @@ function renderAlerta(){const el=$("iAlerta");if(!el)return;const P=PRON;if(!P||
  <button type="button" class="sec" id="alGo">${B("Ver el pronóstico","See the forecast")}</button>`;
  $("alGo").onclick=()=>$("iPron").scrollIntoView({behavior:RM?"auto":"smooth",block:"start"});el.hidden=false}
 {const _rc=renderCom;renderCom=function(){_rc();renderAlerta()}}
+// ---------- Aprende: plásticos en los paisajes de Atacama y cómo ayuda MicroAlerta ----------
+(()=>{const c=$("aCasa");if(!c)return;const lnk=(u,t)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
+ const P=[["🌸",B("Desierto florido","Flowering desert"),B("La basura plástica que queda en el desierto se vuelve frágil con el sol, y el viento la rompe en trocitos que quedan en el mismo suelo donde florece el desierto en los años lluviosos.","Plastic litter left in the desert turns brittle in the sun, and the wind breaks it into bits that stay in the same soil where the desert blooms in rainy years.")],
+  ["🐧",B("Costa de Pan de Azúcar","Pan de Azúcar coast"),B("En el norte de Chile se encontró plástico en colonias de aves marinas, entre ellas el pingüino de Humboldt, y en el centro-sur se hallaron microfibras en fecas de gaviotas y pingüinos: probablemente circulan por la cadena alimentaria.","In northern Chile, plastic was found at seabird colonies, including Humboldt penguins, and in south-central Chile microfibres turned up in gull and penguin droppings: they are probably moving through the food chain.")],
+  ["🍇",B("Valle de Copiapó","Copiapó valley"),B("Las mallas, cubiertas y cintas de riego que no se retiran se rompen en microplásticos en el suelo; distintos estudios indican que afectan la productividad del suelo y el crecimiento de los cultivos.","Nets, covers and drip tape left in the field break into microplastics in the soil; several studies indicate they affect soil productivity and crop growth.")],
+  ["🏔️",B("Laguna Verde y Ojos del Salado","Laguna Verde and Ojos del Salado"),B("El viento lleva microplásticos a montañas y lagos lejos de las ciudades: se han encontrado en los Pirineos y en lagos del Himalaya. En la Laguna Verde todavía nadie lo ha medido.","Wind carries microplastics to mountains and lakes far from cities: they have been found in the Pyrenees and in Himalayan lakes. Nobody has measured Laguna Verde yet.")],
+  ["🏜️",B("Dunas de Atacama","Atacama dunes"),B("El mismo viento que mueve la arena levanta los trocitos más livianos de plástico y los lleva hacia la ciudad: eso es lo que capturan nuestras placas.","The same wind that moves the sand lifts the lightest bits of plastic and carries them towards the city: that is what our dishes capture.")]];
+ const A=[B("No saca el plástico del ambiente, pero muestra dónde y cuándo cae más, para actuar ahí primero.","It does not remove plastic from the environment, but it shows where and when most falls, so action can start there."),
+  B("Al comparar los resultados con el viento, señala posibles fuentes que vale la pena revisar, como basurales o plásticos agrícolas.","By comparing results with the wind, it points to possible sources worth checking, such as dumps or farm plastics."),
+  B("Con más colegios midiendo, los datos sirven para pedir limpiezas y mejor manejo de residuos, y para ver si esas medidas funcionan.","With more schools measuring, the data can support clean-ups and better waste management, and show whether those measures work."),
+  B("En casa también se ayuda: mira «Menos microplásticos en casa», aquí abajo.","You can help at home too: see «Fewer microplastics at home» below.")];
+ c.insertAdjacentHTML("beforebegin",`<div class="card" id="aPais"><h2>${B("Plásticos en nuestros paisajes","Plastics in our landscapes")}</h2><p class="mute">${B("Los lugares que ves en el inicio también pueden recibir plástico. Esto dice la investigación, y esto puede aportar MicroAlerta.","The places on the home screen can receive plastic too. This is what research says, and what MicroAlerta can add.")}</p>
+ <ul class="nx">${P.map(([i,t,x])=>`<li><span class="ic" aria-hidden="true">${icoE(i)}</span><div><b>${t}</b><span class="mute">${x}</span></div></li>`).join("")}</ul>
+ <h3>${B("Cómo ayuda MicroAlerta","How MicroAlerta helps")}</h3><ul>${A.map(x=>`<li>${x}</li>`).join("")}</ul>
+ <p class="note">${B("Fuentes","Sources")}: ${lnk("https://doi.org/10.1016/j.scitotenv.2024.175938","Science of the Total Environment, 2024")} · ${lnk("https://doi.org/10.3390/ani13182840","Animals, 2023")} · ${lnk("https://politicaspublicas.uc.cl/content/uploads/2023/12/Propuestas-para-Chile-2022-CAPITULO-6.pdf","Políticas Públicas UC, 2022")} · ${lnk("https://doi.org/10.1038/s41561-019-0335-5","Nature Geoscience, 2019")}</p></div>`)})();
+// hoja del inicio: la manija sube o baja la información (también se puede deslizar)
+(()=>{const b=$("hojaB"),hj=$("iHoja"),arriba=()=>hj.getBoundingClientRect().top<innerHeight*.5;
+ const upd=()=>{const a=arriba();b.setAttribute("aria-expanded",String(a));$("hojaT").textContent=a?B("Volver a la animación","Back to the animation"):B("Desliza hacia arriba para ver más","Swipe up to see more")};
+ b.onclick=()=>scrollTo({top:arriba()?0:hj.getBoundingClientRect().top+scrollY-8,behavior:RM?"auto":"smooth"});addEventListener("scroll",upd,{passive:true});
+ document.querySelectorAll("nav button").forEach(x=>x.addEventListener("click",()=>setTimeout(upd,50)));upd()})();
 
 
 // ---------- Currículum (Bases Curriculares 3.º y 4.º medio, DS 193/2019) y ODS ----------
