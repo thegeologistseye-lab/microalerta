@@ -199,7 +199,7 @@ def crear_reporte(u):
         """INSERT INTO reportes (autor_id, punto, placa, tipo, grado, particulas, control, volumen_ml,
            area_cm2, horas, conc, tdc, nivel, obs, foto, clima) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
         (u["id"], punto, f.get("placa", "")[:20], tipo, grado, n, ctrl, vol, area, horas, conc, t,
-         science.semaforo(conc), (nota + f.get("obs", ""))[:300], foto, weather.como_texto(clima)))
+         science.lectura(conc), (nota + f.get("obs", ""))[:300], foto, weather.como_texto(clima)))
     db.commit()
     r = db.execute("SELECT * FROM reportes WHERE id=?", (cur.lastrowid,)).fetchone()
     return jsonify({"report": a_json(r, u)}), 201

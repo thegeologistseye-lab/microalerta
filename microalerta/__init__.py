@@ -47,6 +47,11 @@ def create_app(test_config=None):
     def index():
         return send_from_directory(static_dir, "index.html")
 
+    @app.get("/_blob/90614c8569fbe496b7d969fd30c243ae")
+    def logo_blob():
+        # El index.html es el mismo que se publica en Claude, donde el logo vive como blob.
+        return send_from_directory(static_dir, "logo-mark.png")
+
     @app.get("/<path:nombre>")
     def estaticos(nombre):
         return send_from_directory(static_dir, nombre)

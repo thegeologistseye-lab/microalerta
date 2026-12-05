@@ -30,12 +30,12 @@ def foto():
 
 
 # ---------- Ciencia ----------
-def test_concentracion_y_semaforo():
+def test_concentracion_y_lectura():
     assert science.concentracion(58, 40) == pytest.approx(1.45)
-    assert science.semaforo(0.2) == "Verde"
-    assert science.semaforo(1.45) == "Amarillo"
-    assert science.semaforo(2.0) == "Naranja"
-    assert science.semaforo(5.0) == "Rojo"
+    assert science.lectura(0.2) == "Pocas"
+    assert science.lectura(1.45) == "Algunas"
+    assert science.lectura(2.0) == "Varias"
+    assert science.lectura(5.0) == "Muchas"
 
 
 def test_tdc_descuenta_control_y_no_es_negativa():
@@ -81,6 +81,11 @@ def test_flujo_reporte_y_validacion(client, app):
     assert client.post(f"/api/reports/{rep['id']}/review", json={"estado": "aprobado"}).status_code == 200
     pub = app.test_client().get("/api/reports").json["reports"]
     assert len(pub) == 1 and pub[0]["foto"] is None  # la foto del reporte no es pública
+    # el Excel lleva la lectura con las palabras nuevas, no el semáforo
+    from openpyxl import load_workbook
+    wb = load_workbook(io.BytesIO(client.get("/api/export.xlsx").data))
+    fila = [c.value for c in wb["Reportes"][2]]
+    assert "Algunas" in fila and wb["Resumen por punto"]["E2"].value == "Algunas"
 
 
 def test_punto_invalido_y_negativos(client):
@@ -112,6 +117,8 @@ def test_archivo_no_imagen_rechazado(client):
 def test_sirve_la_app(client):
     r = client.get("/")
     assert r.status_code == 200 and b"MicroAlerta" in r.data
+    logo = client.get("/_blob/90614c8569fbe496b7d969fd30c243ae")  # el logo con la ruta del artifact
+    assert logo.status_code == 200 and logo.mimetype == "image/png"
 
 
 # ---------- Colegios y campañas ----------

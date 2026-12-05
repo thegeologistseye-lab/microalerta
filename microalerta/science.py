@@ -24,7 +24,7 @@ def tdc(muestra: float, control: float, area_cm2: float, horas: float) -> float:
     return max(0.0, muestra - control) / ((area_cm2 / 1e4) * (horas / 24.0))
 
 
-def semaforo(conc_p_ml: float) -> str:
+def lectura(conc_p_ml: float) -> str:
     for limite, nombre in UMBRALES:
         if conc_p_ml < limite:
             return nombre

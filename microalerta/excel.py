@@ -6,8 +6,10 @@ from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill
 from openpyxl.utils import get_column_letter
 
+from . import science
+
 COLUMNAS = ["ID", "Fecha", "Punto", "Placa", "Tipo", "Grado", "Partículas", "Control",
-            "Volumen (mL)", "Área (cm²)", "Horas", "part./mL", "TDC PCM/(m²·día)", "Nivel",
+            "Volumen (mL)", "Área (cm²)", "Horas", "part./mL", "TDC PCM/(m²·día)", "Lectura",
             "Estado", "Comentario", "Autor", "Temp. (°C)", "Humedad (%)", "Viento (km/h)",
             "Dirección (°)", "Fuente clima", "Observaciones"]
 
@@ -24,7 +26,7 @@ def libro(reportes) -> bytes:
         cl = json.loads(r["clima"]) if r["clima"] else {}
         ws.append([r["id"], r["creado"], r["punto"], r["placa"], r["tipo"], r["grado"],
                    r["particulas"], r["control"], r["volumen_ml"], r["area_cm2"], r["horas"],
-                   round(r["conc"], 3), round(r["tdc"]), r["nivel"], r["estado"], r["comentario"],
+                   round(r["conc"], 3), round(r["tdc"]), science.lectura(r["conc"]), r["estado"], r["comentario"],
                    r["autor"], cl.get("temperatura"), cl.get("humedad"), cl.get("viento"),
                    cl.get("direccion"), cl.get("fuente"), r["obs"]])
     for i, _ in enumerate(COLUMNAS, 1):
@@ -32,7 +34,7 @@ def libro(reportes) -> bytes:
     ws.freeze_panes = "A2"
 
     res = wb.create_sheet("Resumen por punto")
-    res.append(["Punto", "Reportes aprobados", "Promedio part./mL", "Máximo part./mL", "Último nivel"])
+    res.append(["Punto", "Reportes aprobados", "Promedio part./mL", "Máximo part./mL", "Última lectura"])
     for c in res[1]:
         c.font = Font(bold=True)
     por = {}
@@ -41,7 +43,7 @@ def libro(reportes) -> bytes:
             por.setdefault(r["punto"], []).append(r)
     for punto, rs in sorted(por.items()):
         vals = [x["conc"] for x in rs]
-        res.append([punto, len(rs), round(sum(vals) / len(vals), 3), round(max(vals), 3), rs[-1]["nivel"]])
+        res.append([punto, len(rs), round(sum(vals) / len(vals), 3), round(max(vals), 3), science.lectura(rs[-1]["conc"])])
     res.column_dimensions["A"].width = 22
     nota = wb.create_sheet("Notas")
     for linea in [
@@ -53,7 +55,8 @@ def libro(reportes) -> bytes:
         "con DE = máx(desviación de los controles con n − 1, √máx(media contada en los controles, 1) ÷ fracción). "
         "Si no, exploratorio.",
         "Clasificación óptica presuntiva: solo Raman o FTIR confirman el polímero.",
-        "Semáforo exploratorio: no es una escala sanitaria ni mide concentración en el aire.",
+        "Lectura (pocas, algunas, varias, muchas): rangos de referencia exploratorios 0,5 · 2 · 5 part./mL para comparar "
+        "sectores y campañas; no es una escala sanitaria ni mide concentración en el aire.",
     ]:
         nota.append([linea])
     buf = io.BytesIO()
