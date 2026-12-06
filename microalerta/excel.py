@@ -8,10 +8,13 @@ from openpyxl.utils import get_column_letter
 
 from . import science
 
-COLUMNAS = ["ID", "Fecha", "Punto", "Placa", "Tipo", "Grado", "Partículas", "Control",
+COLUMNAS = ["ID", "Fecha", "Punto", "Placa", "Tipo", "Captación", "Grado", "Partículas", "Control",
             "Volumen (mL)", "Área (cm²)", "Horas", "part./mL", "TDC PCM/(m²·día)", "Lectura",
             "Estado", "Comentario", "Autor", "Temp. (°C)", "Humedad (%)", "Viento (km/h)",
             "Dirección (°)", "Fuente clima", "Observaciones"]
+
+
+CAP = {"agua": "Con agua", "seca": "Seca"}
 
 
 def libro(reportes) -> bytes:
@@ -24,9 +27,9 @@ def libro(reportes) -> bytes:
         c.fill = PatternFill("solid", fgColor="13203A")
     for r in reportes:
         cl = json.loads(r["clima"]) if r["clima"] else {}
-        ws.append([r["id"], r["creado"], r["punto"], r["placa"], r["tipo"], r["grado"],
+        ws.append([r["id"], r["creado"], r["punto"], r["placa"], r["tipo"], CAP[r["captacion"]], r["grado"],
                    r["particulas"], r["control"], r["volumen_ml"], r["area_cm2"], r["horas"],
-                   round(r["conc"], 3), round(r["tdc"]), science.lectura(r["conc"]), r["estado"], r["comentario"],
+                   round(r["conc"], 3), round(r["tdc"]), science.lectura(r["conc"]) if r["captacion"] == "agua" else "", r["estado"], r["comentario"],
                    r["autor"], cl.get("temperatura"), cl.get("humedad"), cl.get("viento"),
                    cl.get("direccion"), cl.get("fuente"), r["obs"]])
     for i, _ in enumerate(COLUMNAS, 1):
@@ -39,7 +42,7 @@ def libro(reportes) -> bytes:
         c.font = Font(bold=True)
     por = {}
     for r in reportes:
-        if r["estado"] == "aprobado" and "blanco" not in r["tipo"].lower():
+        if r["estado"] == "aprobado" and r["captacion"] == "agua" and "blanco" not in r["tipo"].lower():
             por.setdefault(r["punto"], []).append(r)
     for punto, rs in sorted(por.items()):
         vals = [x["conc"] for x in rs]
@@ -54,6 +57,8 @@ def libro(reportes) -> bytes:
         "Confianza reforzada: ≥ 3 réplicas, ≥ 3 controles y media de las réplicas > media de los controles + 3·DE, "
         "con DE = máx(desviación de los controles con n − 1, √máx(media contada en los controles, 1) ÷ fracción). "
         "Si no, exploratorio.",
+        "Captación seca (piloto de deposición seca): placa sin agua, enjuagada con 4 × 10 mL de agua destilada. "
+        "Va sin lectura y fuera del resumen por punto: su part./mL no se compara con las placas con agua.",
         "Clasificación óptica presuntiva: solo Raman o FTIR confirman el polímero.",
         "Lectura (pocas, algunas, varias, muchas): rangos de referencia exploratorios 0,5 · 2 · 5 part./mL para comparar "
         "sectores y campañas; no es una escala sanitaria ni mide concentración en el aire.",

@@ -19,6 +19,7 @@ CREATE TABLE IF NOT EXISTS reportes (
   punto TEXT NOT NULL,
   placa TEXT DEFAULT '',
   tipo TEXT NOT NULL,
+  captacion TEXT NOT NULL DEFAULT 'agua' CHECK (captacion IN ('agua','seca')),
   grado TEXT DEFAULT '',
   particulas INTEGER NOT NULL,
   control INTEGER NOT NULL DEFAULT 0,
@@ -85,4 +86,6 @@ def init_db(app):
         cols = [r[1] for r in con.execute("PRAGMA table_info(galeria)")]
         if "sector" not in cols:  # bases creadas con una versión anterior
             con.execute("ALTER TABLE galeria ADD COLUMN sector TEXT DEFAULT ''")
+        if "captacion" not in [r[1] for r in con.execute("PRAGMA table_info(reportes)")]:
+            con.execute("ALTER TABLE reportes ADD COLUMN captacion TEXT NOT NULL DEFAULT 'agua'")
     app.teardown_appcontext(close_db)
