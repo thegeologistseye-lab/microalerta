@@ -1570,7 +1570,7 @@ function presShow(){document.querySelectorAll(".spot").forEach(e=>e.classList.re
  $("pPrev").disabled=PS.i==0;$("pNext").textContent=PS.i==PS.r.s.length-1?"Terminar":"Siguiente →"}
 function presStart(r){$("presPick").close();PS={r:ROUTES[r],i:0,t0:Date.now()};$("pres").hidden=false;$("pTime").textContent="";presShow();if(PS.r.guia)return;
  PS.timer=setInterval(()=>{const s=Math.floor((Date.now()-PS.t0)/1000),m=PS.r.min*60;$("pTime").textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")} de ${PS.r.min}:00`;$("pTime").style.color=s>m?"#ffb4a8":""},500)}
-function presEnd(){if(!PS)return;if(PS.r.guia){save("ma_tour","1");setTimeout(prefsAsk,300)}clearInterval(PS.timer);PS=null;$("pres").hidden=true;document.querySelectorAll(".spot").forEach(e=>e.classList.remove("spot"));renderReports()}
+function presEnd(){if(!PS)return;if(PS.r.guia)save("ma_tour","1");clearInterval(PS.timer);PS=null;$("pres").hidden=true;document.querySelectorAll(".spot").forEach(e=>e.classList.remove("spot"));renderReports()}
 $("presBtn").onclick=()=>{hmClose();$("presPick").showModal()};$("presNo").onclick=()=>$("presPick").close();
 $("presPick").querySelectorAll("button[data-r]").forEach(b=>b.onclick=()=>presStart(b.dataset.r));
 $("pNext").onclick=()=>{if(!PS)return;if(PS.i>=PS.r.s.length-1)return presEnd();PS.i++;presShow()};$("pPrev").onclick=()=>{if(PS&&PS.i>0){PS.i--;presShow()}};$("pEnd").onclick=presEnd;
@@ -2077,11 +2077,13 @@ Object.assign(PR,{
  g7:{tab:"proyecto",el:"pPregunta",t:B("Proyecto","Project"),p:[B("Quiénes somos, cómo medimos, qué encontramos y qué no sabemos todavía.","Who we are, how we measure, what we found and what we don't know yet."),B("Al final puedes sumar tu colegio a la red.","At the end you can add your school to the network.")]},
  g8:{tab:"inicio",el:"hero",t:B("¡Listo!","All set!"),p:[B("Puedes repetir este recorrido cuando quieras desde el menú ☰.","You can take this tour again any time from the ☰ menu."),B("Nuestro entorno. Nuestra ciencia.","Our environment. Our science.")]}});
 ROUTES.guia={min:2,guia:true,s:["g1","g2","g3","g4","g5","g6","g7","g8"]};
-$("guiaBtn").onclick=()=>{hmClose();presStart("guia")};$("bienvSi").onclick=()=>{$("bienv").close();presStart("guia")};$("bienvNo").onclick=()=>{save("ma_tour","1");$("bienv").close();prefsAsk()};$("bienv").oncancel=()=>{save("ma_tour","1");setTimeout(prefsAsk,0)};
-function prefsAsk(){try{if(localStorage.getItem("ma_pref"))return}catch(e){}[...$("prefL").children].forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.l==LANG)));$("prefs").showModal()}
-$("prefsOk").onclick=()=>{save("ma_pref","1");$("prefs").close()};$("prefs").oncancel=()=>save("ma_pref","1");
+$("guiaBtn").onclick=()=>{hmClose();presStart("guia")};$("bienvSi").onclick=()=>{$("bienv").close();presStart("guia")};$("bienvNo").onclick=()=>{save("ma_tour","1");$("bienv").close()};$("bienv").oncancel=()=>save("ma_tour","1");
+// primera visita: primero «Ajusta la app a ti» y después la invitación al recorrido
+const bienvAsk=()=>{try{if(!localStorage.getItem("ma_tour")&&!PS)$("bienv").showModal()}catch(e){}};
+function prefsAsk(){try{if(localStorage.getItem("ma_pref"))return bienvAsk()}catch(e){}[...$("prefL").children].forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.l==LANG)));$("prefs").showModal()}
+$("prefsOk").onclick=()=>{save("ma_pref","1");$("prefs").close();bienvAsk()};$("prefs").oncancel=()=>{save("ma_pref","1");setTimeout(bienvAsk,0)};
 $("prefL").onclick=e=>{const l=e.target.closest("[data-l]");if(!l||l.dataset.l==LANG)return;save("ma_pref","1");save("ma_lang",l.dataset.l);const u=new URL(location.href);u.searchParams.set("lang",l.dataset.l);location.href=u.toString()};
-try{if(!localStorage.getItem("ma_tour"))setTimeout(()=>{if(!PS)$("bienv").showModal()},900)}catch(e){}
+setTimeout(()=>{if(!PS)prefsAsk()},900);
 (()=>{const pk=$("presPick"),lg=pk&&pk.querySelector('[data-r="larga"]');if(!lg)return;lg.insertAdjacentHTML("afterend",`<button type="button" class="sec" data-r="liysf">LIYSF · 3 min · English</button>`);pk.querySelector('[data-r="liysf"]').onclick=()=>presStart("liysf")})();
 function standOpen(){let d=$("standDlg");let sl=LANG=="en"?"en":"es";
  if(!d){document.body.insertAdjacentHTML("beforeend",`<dialog id="standDlg" aria-label="${B("Hoja para el stand","Stand sheet")}"><div class="seg noprint" id="stL" style="margin:0 0 12px"><button type="button" data-l="es">Español</button><button type="button" data-l="en">English</button></div><div id="stB"></div><div class="row noprint"><button type="button" id="stP"></button><button type="button" class="sec" id="stX"></button></div></dialog>`);d=$("standDlg");
