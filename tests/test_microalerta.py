@@ -224,3 +224,31 @@ def test_reporte_rechaza_conteo_infinito(client):
     r = client.post("/api/reports", data={"punto": "Baño", "n": "5", "fraccion_pct": "nan"},
                     content_type="multipart/form-data")
     assert r.status_code == 400
+
+
+def test_captacion_seca_va_aparte(client):
+    login(client)
+    assert client.post("/api/reports", data={"punto": "Baño", "n": "3", "captacion": "lluvia"}).status_code == 400
+    agua = client.post("/api/reports", data={"punto": "Baño", "n": "58"}).json["report"]
+    seca = client.post("/api/reports", data={"punto": "Baño", "n": "9", "captacion": "seca"}).json["report"]
+    assert agua["captacion"] == "agua" and agua["nivel"] == "Algunas"
+    assert seca["captacion"] == "seca" and seca["nivel"] == ""  # la escala por mL es del método con agua
+    for r in (agua, seca):
+        client.post(f"/api/reports/{r['id']}/review", json={"estado": "aprobado"})
+    from openpyxl import load_workbook
+    wb = load_workbook(io.BytesIO(client.get("/api/export.xlsx").data))
+    filas = {f[0]: f for f in wb["Reportes"].iter_rows(min_row=2, values_only=True)}
+    assert filas[int(seca["id"])][5] == "Seca" and filas[int(agua["id"])][5] == "Con agua"
+    assert wb["Resumen por punto"]["B2"].value == 1  # el resumen por mL solo usa placas con agua
+
+
+def test_base_antigua_recibe_captacion(tmp_path):
+    import sqlite3
+    from microalerta import create_app
+    db = tmp_path / "vieja.db"
+    with sqlite3.connect(db) as con:
+        con.execute("CREATE TABLE reportes (id INTEGER PRIMARY KEY, punto TEXT)")
+        con.execute("INSERT INTO reportes (punto) VALUES ('Baño')")
+    create_app({"TESTING": True, "DATABASE": str(db), "UPLOAD_DIR": str(tmp_path / "up"), "FETCH_WEATHER": False})
+    with sqlite3.connect(db) as con:
+        assert con.execute("SELECT captacion FROM reportes").fetchone()[0] == "agua"

@@ -99,7 +99,7 @@ def a_json(r, u):
     puede_foto = r["foto"] and u and (u["rol"] == "admin" or u["id"] == r["autor_id"])
     ms = int(datetime.fromisoformat(r["creado"]).timestamp() * 1000)
     return {
-        "id": str(r["id"]), "punto": r["punto"], "tipo": r["tipo"], "grado": r["grado"],
+        "id": str(r["id"]), "punto": r["punto"], "tipo": r["tipo"], "captacion": r["captacion"], "grado": r["grado"],
         "conc": r["conc"], "tdc": r["tdc"], "n": r["particulas"], "ctrl": r["control"],
         "nivel": r["nivel"], "estado": r["estado"], "com": r["comentario"], "obs": r["obs"],
         "t": ms, "foto": f"/api/reportes/{r['id']}/foto" if puede_foto else None,
@@ -171,6 +171,9 @@ def crear_reporte(u):
         tipo = f.get("tipo", "Muestra de campo")
         if tipo not in TIPOS:
             raise ValueError("Tipo de plato inválido.")
+        cap = f.get("captacion", "agua")
+        if cap not in ("agua", "seca"):
+            raise ValueError("La captación debe ser con agua o seca.")
         n = int(num(f.get("n")))
         ctrl = int(num(f.get("ctrl"), 0))
         vol = num(f.get("volumen_ml"), VOLUMEN_ML, 0.1)
@@ -196,10 +199,10 @@ def crear_reporte(u):
     clima = weather.clima_actual(*PUNTOS[punto]) if current_app.config["FETCH_WEATHER"] else None
     db = get_db()
     cur = db.execute(
-        """INSERT INTO reportes (autor_id, punto, placa, tipo, grado, particulas, control, volumen_ml,
-           area_cm2, horas, conc, tdc, nivel, obs, foto, clima) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
-        (u["id"], punto, f.get("placa", "")[:20], tipo, grado, n, ctrl, vol, area, horas, conc, t,
-         science.lectura(conc), (nota + f.get("obs", ""))[:300], foto, weather.como_texto(clima)))
+        """INSERT INTO reportes (autor_id, punto, placa, tipo, captacion, grado, particulas, control, volumen_ml,
+           area_cm2, horas, conc, tdc, nivel, obs, foto, clima) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+        (u["id"], punto, f.get("placa", "")[:20], tipo, cap, grado, n, ctrl, vol, area, horas, conc, t,
+         science.lectura(conc) if cap == "agua" else "", (nota + f.get("obs", ""))[:300], foto, weather.como_texto(clima)))
     db.commit()
     r = db.execute("SELECT * FROM reportes WHERE id=?", (cur.lastrowid,)).fetchone()
     return jsonify({"report": a_json(r, u)}), 201
