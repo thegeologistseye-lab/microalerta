@@ -196,9 +196,16 @@ python -m microalerta_scan.cli scan --config muestra.json --deteccion fluorescen
 Un disco de 21 mm son 60 campos: unos 19 minutos con las dos luces, sin nadie al lado.
 
 **Platina imprecisa:** antes de contar, `scan --posiciones` compara la franja que comparten los campos vecinos y
-corrige dónde quedó de verdad cada foto (hasta 0,3 mm). En la simulación, con errores de 50 a 100 µm o una
-calibración 3 % mala, el conteo pasó de 10–17 % de más a 0–2 %. Por eso bastan motores de $3.000 y engranajes
-impresos. `resultado.json` guarda la corrección en `ajuste_posiciones`.
+corrige dónde quedó de verdad cada foto (hasta 0,3 mm). También deduce de las fotos el ángulo en que quedó el
+celular, el sentido de cada motor y la escala entre pasos y milímetros, así que no hay que alinearlo. En la
+simulación, con errores de 50 a 100 µm o una calibración 3 % mala, el conteo pasó de 10–17 % de más a 0–2 %.
+Por eso bastan motores de $3.000 y engranajes impresos. `resultado.json` guarda la corrección en
+`ajuste_posiciones`.
+
+**Ocular imperfecto y escala medida con regla:** en 14 pruebas simuladas (53 partículas) con el borde del campo
+deformado hasta 5 %, la escala entre −3 % y +2 % y la platina con hasta 120 µm de error, contó entre 53 y 56 y no
+perdió ninguna. Para contar basta medir el campo con una regla y ponerlo en `campo_celular_mm`; el portaobjetos
+micrométrico solo hace falta para informar tamaños exactos. Falta repetirlo en un microscopio real.
 
 **Modo manual con celular:**
 

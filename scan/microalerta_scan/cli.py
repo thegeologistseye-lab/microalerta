@@ -220,7 +220,8 @@ def cmd_scan(a):
         if len({f.shape for f in fotos.values()}) == 1:
             posiciones, ajuste = refinar_posiciones(fotos, posiciones, um_px_fijo, mascaras)
         if ajuste:
-            print(f"Posiciones corregidas con las franjas comunes: {ajuste['mediana_um']:.0f} µm en la mediana, "
+            print(f"Posiciones corregidas con las franjas comunes: giro de la foto {ajuste['giro_grados'] or 0:g}°, "
+                  f"{ajuste['mediana_um']:.0f} µm en la mediana, "
                   f"{ajuste['maximo_um']:.0f} µm como máximo ({ajuste['parejas']} parejas de vecinos)")
             if ajuste["mediana_um"] > 100:
                 avisos_inicio.append("La platina se desvió más de 100 µm en la mediana: repita calibrar-platina.")

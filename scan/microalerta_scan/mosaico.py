@@ -46,20 +46,59 @@ class Campo:
         return res
 
 
+def _orientar(P, F, um, w, h):
+    """Matriz 2×2 que lleva las posiciones de la platina a los ejes de la foto: giro del celular o la cámara,
+    sentido de cada motor y escala. Compara vecinos sin suponer hacia dónde se movió la imagen; None si no alcanza."""
+    n = len(P)
+    D = P[None] - P[:, None]                                         # D[i, j] = cuánto avanzó la platina de i a j
+    L = np.hypot(D[..., 0], D[..., 1]) + np.eye(n) * 1e9
+    paso = L.min()
+    ys, xs = np.fft.fftfreq(2 * h, 1 / (2 * h))[:, None] * um / 1000, np.fft.fftfreq(2 * w, 1 / (2 * w))[None, :] * um / 1000
+    dist, V = np.hypot(xs, ys), []
+    for eje in (0, 1):
+        q = [(i, j) for i in range(n) for j in range(n) if L[i, j] < 1.5 * paso and D[i, j, eje] > .8 * L[i, j]]
+        for i, j in q[::max(1, len(q) // 10)]:                       # unas 10 parejas por eje, repartidas
+            c, area = _parecido(F[i], F[j], (2 * h, 2 * w))
+            c[(area < .1 * w * h) | (dist < .6 * L[i, j]) | (dist > 1.4 * L[i, j])] = -1
+            y, x = np.unravel_index(int(np.argmax(c)), c.shape)
+            if c[y, x] > .25:
+                V.append((eje, D[i, j], np.array([xs[0, x], ys[y, 0]])))
+    mejor, k = None, 0
+    for a in (v for v in V if v[0] == 0):
+        for b in (v for v in V if v[0] == 1):
+            M = np.column_stack([a[2], b[2]]) @ np.linalg.inv(np.column_stack([a[1], b[1]]))
+            sv = np.linalg.svd(M, compute_uv=False)
+            si = [v for v in V if np.hypot(*(M @ v[1] - v[2])) < .25]
+            if sv[1] > .6 and sv[0] < 1.5 and sv[0] < 1.2 * sv[1] and len(si) > k:
+                mejor, k = si, len(si)
+    if k < max(4, .4 * len(V)):
+        return None
+    X, Y = np.array([v[1] for v in mejor]), np.array([v[2] for v in mejor])
+    return np.linalg.lstsq(X, Y, rcond=None)[0].T
+
+
+def _parecido(A, B, forma):
+    """Correlación normalizada entre dos fotos para todos los corrimientos posibles, y el área que comparten."""
+    (a, a2, u), (b, b2, v) = A, B
+    corr = lambda p, q: np.fft.irfft2(p * np.conj(q), forma)
+    return corr(a, b) / np.sqrt(np.maximum(corr(a2, v) * corr(u, b2), 1e-3)), corr(u, v)
+
+
 def refinar_posiciones(fotos, pos, um_px, mascaras=None, margen_mm=0.3, tira=0.01):
     """Corrige las posiciones de la platina con las propias fotos: la franja que comparten dos campos vecinos
-    dice cuánto se movió de verdad. Así bastan engranajes impresos y motores baratos.
+    dice cuánto se movió de verdad. Así bastan engranajes impresos y motores baratos, y no importa el ángulo en
+    que quedó el celular.
 
     fotos: {campo: imagen en grises}. pos: {campo: (x_mm, y_mm)} nominales. mascaras: {campo: zona útil} si el
-    campo es redondo (celular por el ocular). Devuelve las posiciones corregidas,
-    el error corregido (µm: mediana y máximo) y cuántas parejas de vecinos calzaron. `tira` es cuánto pesa la
-    posición nominal frente a una pareja: solo ancla el conjunto."""
+    campo es redondo (celular por el ocular). Devuelve las posiciones corregidas, en los ejes de la foto, y un
+    resumen: giro (°), error corregido (µm, mediana y máximo) y cuántas parejas de vecinos calzaron. `tira` es
+    cuánto pesa la posición nominal frente a una pareja: solo ancla el conjunto."""
     n = [k for k in pos if k in fotos]
     if len(n) < 2:
         return dict(pos), None
     esc = min(1.0, 330.0 / max(max(f.shape) for f in fotos.values()))
     um = um_px / esc
-    F = {}
+    F = []
     for k in n:
         g = cv2.resize(fotos[k], None, fx=esc, fy=esc, interpolation=cv2.INTER_AREA).astype(np.float32)
         g = np.log(g + 4)
@@ -68,21 +107,22 @@ def refinar_posiciones(fotos, pos, um_px, mascaras=None, margen_mm=0.3, tira=0.0
         u = np.ones_like(g)
         if mascaras:
             u = (cv2.resize(mascaras[k], (w, h), interpolation=cv2.INTER_NEAREST) > 0).astype(np.float32)
-        F[k] = [np.fft.rfft2(q, (2 * h, 2 * w)) for q in (g * u, g * g * u, u)]
+        F.append([np.fft.rfft2(q, (2 * h, 2 * w)) for q in (g * u, g * g * u, u)])
     h2, w2, m = 2 * h, 2 * w, int(margen_mm * 1000 / um)
     P = np.array([pos[k] for k in n], float)
+    M = _orientar(P, F, um, w, h)
+    if M is not None:
+        P = P @ M.T
     A, B, buenas = np.eye(len(n)) * tira, P * tira, 0
     for i in range(len(n)):
         for j in range(i + 1, len(n)):
             dx, dy = (P[j] - P[i]) * 1000 / um                        # cuánto se corre el contenido entre i y j (px)
             if (1 - abs(dx) / w) * (1 - abs(dy) / h) < .05 or abs(dx) >= w or abs(dy) >= h:
                 continue
-            (a, a2, u), (b, b2, v) = F[n[i]], F[n[j]]
-            corr = lambda p, q: np.fft.irfft2(p * np.conj(q), (h2, w2))
+            c, area = _parecido(F[i], F[j], (h2, w2))
             ys, xs = np.arange(round(dy) - m, round(dy) + m + 1), np.arange(round(dx) - m, round(dx) + m + 1)
             z = np.ix_(ys % h2, xs % w2)
-            area = corr(u, v)[z]
-            c = corr(a, b)[z] / np.sqrt(np.maximum(corr(a2, v)[z] * corr(u, b2)[z], 1e-9))
+            c, area = c[z], area[z]
             c[(area < .03 * w * h) | (np.abs(ys)[:, None] >= h) | (np.abs(xs)[None, :] >= w)] = -1
             y, x = np.unravel_index(int(np.argmax(c)), c.shape)
             resto = c.copy()
@@ -96,8 +136,10 @@ def refinar_posiciones(fotos, pos, um_px, mascaras=None, margen_mm=0.3, tira=0.0
             buenas += 1
     Q = np.linalg.solve(A, B)
     e = np.hypot(*(Q - P).T) * 1000
+    giro = None if M is None else round(float(np.degrees(np.arctan2(M[1, 0], M[0, 0]))), 1)
     return ({**pos, **{k: (float(x), float(y)) for k, (x, y) in zip(n, Q)}},
-            {"mediana_um": round(float(np.median(e)), 1), "maximo_um": round(float(e.max()), 1), "parejas": buenas})
+            {"giro_grados": giro, "mediana_um": round(float(np.median(e)), 1), "maximo_um": round(float(e.max()), 1),
+             "parejas": buenas})
 
 
 def _dueno(campos, xs, ys, cercanos):
