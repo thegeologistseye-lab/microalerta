@@ -250,3 +250,27 @@ def test_umbral_desde_blancos_y_scan_lo_usa(tmp_path):
             assert any("Escala" in av for av in res["avisos"])
         total += res["conteo"]["pcm"]["n_contado"]
     assert total <= 3
+
+
+def test_refina_posiciones_con_las_franjas_comunes():
+    """Una platina imprecisa (70 µm al azar y 2 % de escala) queda corregida a menos de 12 µm con las fotos."""
+    from microalerta_scan.mosaico import refinar_posiciones
+    from microalerta_scan.simulacion import Escena
+    e, r = Escena(6.0, 3), np.random.default_rng(0)
+    um, w, h = 4.4, 648, 486
+    nominal = {f"c{i}{j}": ((i - 1) * w * um / 1000 * .85, (j - 1) * h * um / 1000 * .85) for i in range(3) for j in range(3)}
+    real = {k: (x * 1.02 + r.normal(0, .07), y * 1.02 + r.normal(0, .07)) for k, (x, y) in nominal.items()}
+    fotos = {k: e.fotografiar(x, y, w, h, um, "W")[:, :, 1] for k, (x, y) in real.items()}
+    q, info = refinar_posiciones(fotos, nominal, um)
+    d = np.array([np.subtract(q[k], real[k]) for k in nominal])
+    d -= d.mean(0)                                          # el conjunto puede correrse entero: no cambia el conteo
+    assert info["parejas"] >= 12
+    assert np.hypot(*d.T).max() < .012
+
+
+def test_sin_detalle_en_comun_no_mueve_nada():
+    from microalerta_scan.mosaico import refinar_posiciones
+    r = np.random.default_rng(1)
+    pos = {"a": (0.0, 0.0), "b": (1.0, 0.0)}
+    q, info = refinar_posiciones({k: r.integers(90, 110, (200, 300)).astype(np.uint8) for k in pos}, pos, 4.4)
+    assert info["parejas"] == 0 and q == pytest.approx(pos)

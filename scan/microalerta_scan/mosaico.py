@@ -46,6 +46,56 @@ class Campo:
         return res
 
 
+def refinar_posiciones(fotos, pos, um_px, margen_mm=0.25, tira=0.01):
+    """Corrige las posiciones de la platina con las propias fotos: la franja que comparten dos campos vecinos
+    dice cuánto se movió de verdad. Así bastan engranajes impresos y motores baratos.
+
+    fotos: {campo: imagen en grises}. pos: {campo: (x_mm, y_mm)} nominales. Devuelve las posiciones corregidas,
+    el error corregido (µm: mediana y máximo) y cuántas parejas de vecinos calzaron. `tira` es cuánto pesa la
+    posición nominal frente a una pareja: solo ancla el conjunto."""
+    n = [k for k in pos if k in fotos]
+    if len(n) < 2:
+        return dict(pos), None
+    esc = min(1.0, 330.0 / max(max(f.shape) for f in fotos.values()))
+    um = um_px / esc
+    F = {}
+    for k in n:
+        g = cv2.resize(fotos[k], None, fx=esc, fy=esc, interpolation=cv2.INTER_AREA).astype(np.float32)
+        g = np.log(g + 4)
+        g = np.clip(g - cv2.GaussianBlur(g, (0, 0), 6), -.5, .5)      # solo el detalle: sin luz despareja
+        h, w = g.shape
+        F[k] = [np.fft.rfft2(q, (2 * h, 2 * w)) for q in (g, g * g, np.ones_like(g))]
+    h2, w2, m = 2 * h, 2 * w, int(margen_mm * 1000 / um)
+    P = np.array([pos[k] for k in n], float)
+    A, B, buenas = np.eye(len(n)) * tira, P * tira, 0
+    for i in range(len(n)):
+        for j in range(i + 1, len(n)):
+            dx, dy = (P[j] - P[i]) * 1000 / um                        # cuánto se corre el contenido entre i y j (px)
+            if (1 - abs(dx) / w) * (1 - abs(dy) / h) < .05 or abs(dx) >= w or abs(dy) >= h:
+                continue
+            (a, a2, u), (b, b2, v) = F[n[i]], F[n[j]]
+            corr = lambda p, q: np.fft.irfft2(p * np.conj(q), (h2, w2))
+            ys, xs = np.arange(round(dy) - m, round(dy) + m + 1), np.arange(round(dx) - m, round(dx) + m + 1)
+            z = np.ix_(ys % h2, xs % w2)
+            area = corr(u, v)[z]
+            c = corr(a, b)[z] / np.sqrt(np.maximum(corr(a2, v)[z] * corr(u, b2)[z], 1e-9))
+            c[(area < .03 * w * h) | (np.abs(ys)[:, None] >= h) | (np.abs(xs)[None, :] >= w)] = -1
+            y, x = np.unravel_index(int(np.argmax(c)), c.shape)
+            resto = c.copy()
+            resto[max(y - 4, 0):y + 5, max(x - 4, 0):x + 5] = -1
+            if c[y, x] < .25 or c[y, x] - resto.max() < .08 or not (0 < y < 2 * m and 0 < x < 2 * m):
+                continue                                              # franja sin detalle: manda la posición nominal
+            sub = lambda q, r, t: 0.0 if 2 * r - q - t <= 0 else (t - q) / (2 * (2 * r - q - t))
+            d = np.array([xs[x] + sub(*c[y, x - 1:x + 2]), ys[y] + sub(*c[y - 1:y + 2, x])]) * um / 1000
+            A[i, i] += 1; A[j, j] += 1; A[i, j] -= 1; A[j, i] -= 1
+            B[i] -= d; B[j] += d
+            buenas += 1
+    Q = np.linalg.solve(A, B)
+    e = np.hypot(*(Q - P).T) * 1000
+    return ({**pos, **{k: (float(x), float(y)) for k, (x, y) in zip(n, Q)}},
+            {"mediana_um": round(float(np.median(e)), 1), "maximo_um": round(float(e.max()), 1), "parejas": buenas})
+
+
 def _dueno(campos, xs, ys, cercanos):
     """Índice del campo dueño de cada punto (−1 si ningún campo lo ve)."""
     xs, ys = np.asarray(xs, float), np.asarray(ys, float)

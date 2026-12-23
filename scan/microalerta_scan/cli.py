@@ -29,7 +29,7 @@ from .calibracion import corregir_flat, um_por_px_desde_campo, um_por_px_desde_m
 from .vision import detectar_campo, segmentar, alinear
 from .rasgos import medir
 from .muestra import fraccion_analizada, resumen_conteo, evaluar_campana
-from .mosaico import Campo, resolver_solapes
+from .mosaico import Campo, refinar_posiciones, resolver_solapes
 from .fluorescencia import segmentar_fluorescencia, color_fluorescencia
 from .fibras import segmentar_fibras
 
@@ -206,6 +206,19 @@ def cmd_scan(a):
                                          "se usa la de captura.json (calibración con que se sacaron las fotos).")
     if um_px_fijo is None and um_ficha:
         um_px_fijo = float(um_ficha)
+
+    ajuste = None
+    if posiciones and um_px_fijo:
+        fotos = {os.path.basename(k): cv2.cvtColor(leer(g.get("blanca") or g["fluo"]), cv2.COLOR_BGR2GRAY)
+                 for k, g in grupos.items() if os.path.basename(k) in posiciones}
+        if len({f.shape for f in fotos.values()}) == 1:
+            posiciones, ajuste = refinar_posiciones(fotos, posiciones, um_px_fijo)
+        if ajuste:
+            print(f"Posiciones corregidas con las franjas comunes: {ajuste['mediana_um']:.0f} µm en la mediana, "
+                  f"{ajuste['maximo_um']:.0f} µm como máximo ({ajuste['parejas']} parejas de vecinos)")
+            if ajuste["mediana_um"] > 100:
+                avisos_inicio.append("La platina se desvió más de 100 µm en la mediana: repita calibrar-platina.")
+        del fotos
 
     os.makedirs(os.path.join(a.salida, "superpuestas"), exist_ok=True)
     os.makedirs(os.path.join(a.salida, "recortes"), exist_ok=True)
@@ -411,6 +424,7 @@ def cmd_scan(a):
                    "area_escaneada_mm2": area_campos_mm2, "area_filtro_efectiva_mm2": area_filtro,
                    "filtro_completo": bool(meta.get("filtro_completo", False)),
                    "limite_minimo_um": lim_global, "modo_captura": modo_captura, "deteccion": deteccion,
+                   "ajuste_posiciones": ajuste,
                    **({"umbral_fluorescencia": p.get("fluo_umbral_min"), "origen_umbral": origen_umbral}
                       if fluo_modo else {})},
         "particulas": [{k: f[k] for k in ("campo", "id", "forma", "largo_um", "ancho_um", "area_um2",
