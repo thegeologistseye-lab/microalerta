@@ -46,11 +46,12 @@ class Campo:
         return res
 
 
-def refinar_posiciones(fotos, pos, um_px, margen_mm=0.25, tira=0.01):
+def refinar_posiciones(fotos, pos, um_px, mascaras=None, margen_mm=0.3, tira=0.01):
     """Corrige las posiciones de la platina con las propias fotos: la franja que comparten dos campos vecinos
     dice cuánto se movió de verdad. Así bastan engranajes impresos y motores baratos.
 
-    fotos: {campo: imagen en grises}. pos: {campo: (x_mm, y_mm)} nominales. Devuelve las posiciones corregidas,
+    fotos: {campo: imagen en grises}. pos: {campo: (x_mm, y_mm)} nominales. mascaras: {campo: zona útil} si el
+    campo es redondo (celular por el ocular). Devuelve las posiciones corregidas,
     el error corregido (µm: mediana y máximo) y cuántas parejas de vecinos calzaron. `tira` es cuánto pesa la
     posición nominal frente a una pareja: solo ancla el conjunto."""
     n = [k for k in pos if k in fotos]
@@ -64,7 +65,10 @@ def refinar_posiciones(fotos, pos, um_px, margen_mm=0.25, tira=0.01):
         g = np.log(g + 4)
         g = np.clip(g - cv2.GaussianBlur(g, (0, 0), 6), -.5, .5)      # solo el detalle: sin luz despareja
         h, w = g.shape
-        F[k] = [np.fft.rfft2(q, (2 * h, 2 * w)) for q in (g, g * g, np.ones_like(g))]
+        u = np.ones_like(g)
+        if mascaras:
+            u = (cv2.resize(mascaras[k], (w, h), interpolation=cv2.INTER_NEAREST) > 0).astype(np.float32)
+        F[k] = [np.fft.rfft2(q, (2 * h, 2 * w)) for q in (g * u, g * g * u, u)]
     h2, w2, m = 2 * h, 2 * w, int(margen_mm * 1000 / um)
     P = np.array([pos[k] for k in n], float)
     A, B, buenas = np.eye(len(n)) * tira, P * tira, 0

@@ -27,6 +27,11 @@ def fondo(s, mask, tam_px):
     h, w = s.shape
     esc = min(1.0, 400.0 / max(h, w))
     peq = cv2.resize(s, (max(1, int(w * esc)), max(1, int(h * esc))), interpolation=cv2.INTER_AREA)
+    m = cv2.resize(mask, (peq.shape[1], peq.shape[0]), interpolation=cv2.INTER_NEAREST) > 0
+    if m.any() and not m.all():
+        # fuera del campo redondo todo es negro y hundiría el fondo del borde: se copia el papel más cercano
+        i, j = ndi.distance_transform_edt(~m, return_distances=False, return_indices=True)
+        peq = peq[i, j]
     k = max(3, int(round(tam_px * esc)) | 1)
     el = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k))
     ab = cv2.morphologyEx(peq, cv2.MORPH_OPEN, el)

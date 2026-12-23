@@ -274,3 +274,57 @@ def test_sin_detalle_en_comun_no_mueve_nada():
     pos = {"a": (0.0, 0.0), "b": (1.0, 0.0)}
     q, info = refinar_posiciones({k: r.integers(90, 110, (200, 300)).astype(np.uint8) for k in pos}, pos, 4.4)
     assert info["parejas"] == 0 and q == pytest.approx(pos)
+
+
+def test_motores_con_celular_en_el_ocular(tmp_path):
+    """Recorrido completo sin cámara USB: el celular dispara solo cada 3 s, con su reloj corrido, algo girado y
+    descentrado, y la platina se equivoca 60 µm. El conteo tiene que dar lo que hay en el disco."""
+    from microalerta_scan import captura as cap
+    from microalerta_scan.cli import main
+    from microalerta_scan.simulacion import Escena
+    from microalerta_scan.prueba import comparar
+    cfg = ConfigCaptura(diametro_mm=8.0, campo_ancho_mm=3.015, campo_alto_mm=3.015, solape=.03, espera_s=0)
+    e = Escena(8.0, 5, n_fragmentos=14, n_fibras=8, n_pequenas=8, n_grumos=8, n_arena=60, n_algodon=4)
+    platina = PlatinaSimulada(cfg, error_mm=.06, semilla=2)
+    platina.cero()
+    reloj, donde = [1_790_000_000.0], []
+
+    class Celular(cap.CamaraCelular):
+        def capturar(self):
+            donde.append((*platina.posicion_real_mm(), "F" if platina.luz[0] else "W"))
+            reloj[0] += 1.1                                 # lo que tardan los motores
+            return super().capturar()
+    camara = Celular(8.0, dormir=lambda s: reloj.__setitem__(0, reloj[0] + s), reloj=lambda: reloj[0])
+    salida, fotos = tmp_path / "disco", tmp_path / "celular"
+    fotos.mkdir()
+    cap.capturar(plan_cuadricula(cfg), platina, camara, cfg, str(salida), avisar=lambda *_: None)
+    tiempos = list(__import__("csv").DictReader(open(salida / "tiempos.csv")))
+    assert len(tiempos) == len(donde) == 18
+
+    d, W, H, r = 1500, 2000, 1800, np.random.default_rng(0)
+    y, x = np.mgrid[0:H, 0:W]
+    redondo = (x - 1080) ** 2 + (y - 880) ** 2 < (d / 2) ** 2
+    vistas = []
+    for (px, py, m) in donde:                               # campo redondo, corrido del centro y girado 2°
+        q = e.fotografiar(px, py, d + 60, d + 60, 4500 / d, m)
+        M = cv2.getRotationMatrix2D(((d + 60) / 2,) * 2, 2, 1) + np.float32([[0, 0, 1080 - (d + 60) / 2], [0, 0, 880 - (d + 60) / 2]])
+        q = cv2.warpAffine(q, M, (W, H))
+        q[~redondo] = 2
+        vistas.append(cv2.imencode(".jpg", q, [cv2.IMWRITE_JPEG_QUALITY, 92])[1].tobytes())
+    negra = cv2.imencode(".jpg", np.full((H, W, 3), 2, np.uint8))[1].tobytes()
+    for i, t in enumerate(np.arange(float(tiempos[0]["desde"]) - 11, float(tiempos[-1]["hasta"]) + 11, 3.0)):
+        k = next((j for j, a in enumerate(tiempos) if float(a["desde"]) <= t <= float(a["hasta"])), None)
+        f = fotos / f"IMG_{i:04d}.jpg"
+        f.write_bytes(negra if k is None else vistas[k])
+        os.utime(f, (t + 7.4, t + 7.4))                     # el reloj del celular va 7,4 s adelantado
+
+    main(["ordenar", "--fotos", str(fotos), "--salida", str(salida)])
+    (tmp_path / "m.json").write_text(json.dumps({
+        "muestra_id": "X", "tipo": "muestra", "tiempo_dias": 1, "area_captador_m2": .00636, "filtro_diametro_mm": 8.0,
+        "deteccion": "fluorescencia", "limite_minimo_um": 20, "imagenes": ["disco/"]}))
+    main(["scan", "--config", str(tmp_path / "m.json"), "--posiciones", str(salida / "campos.csv"), "--salida", str(tmp_path / "r")])
+    res = json.loads((tmp_path / "r" / "resultado.json").read_text())
+    n = comparar(e, res, 3.0, radio_um=500)
+    assert res["conteo"]["modo_captura"] == "mosaico_con_posiciones" and res["conteo"]["ajuste_posiciones"]["parejas"] >= 10
+    assert n["perdidas"] <= 1 and n["contadas_de_mas"] <= 1
+    assert res["conteo"]["fraccion_filtro_analizada"] > .97

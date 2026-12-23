@@ -18,6 +18,7 @@ import math
 import os
 import re
 import sys
+import time
 
 import cv2
 import numpy as np
@@ -209,16 +210,21 @@ def cmd_scan(a):
 
     ajuste = None
     if posiciones and um_px_fijo:
-        fotos = {os.path.basename(k): cv2.cvtColor(leer(g.get("blanca") or g["fluo"]), cv2.COLOR_BGR2GRAY)
-                 for k, g in grupos.items() if os.path.basename(k) in posiciones}
+        fotos, mascaras = {}, {}
+        for k, g in grupos.items():
+            if os.path.basename(k) in posiciones:
+                img = leer(g.get("blanca") or g["fluo"])
+                fotos[os.path.basename(k)] = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+                if p["detectar_campo_circular"]:
+                    mascaras[os.path.basename(k)] = detectar_campo(img, .08)[0]
         if len({f.shape for f in fotos.values()}) == 1:
-            posiciones, ajuste = refinar_posiciones(fotos, posiciones, um_px_fijo)
+            posiciones, ajuste = refinar_posiciones(fotos, posiciones, um_px_fijo, mascaras)
         if ajuste:
             print(f"Posiciones corregidas con las franjas comunes: {ajuste['mediana_um']:.0f} µm en la mediana, "
                   f"{ajuste['maximo_um']:.0f} µm como máximo ({ajuste['parejas']} parejas de vecinos)")
             if ajuste["mediana_um"] > 100:
                 avisos_inicio.append("La platina se desvió más de 100 µm en la mediana: repita calibrar-platina.")
-        del fotos
+        del fotos, mascaras
 
     os.makedirs(os.path.join(a.salida, "superpuestas"), exist_ok=True)
     os.makedirs(os.path.join(a.salida, "recortes"), exist_ok=True)
@@ -701,11 +707,22 @@ def cmd_capturar(a):
         if not a.puerto:
             sys.exit("Falta --puerto (por ejemplo COM3 en Windows o /dev/ttyUSB0 en Linux).")
         platina = cap.PlatinaSerial(a.puerto)
-        camara = cap.CamaraOpenCV(a.camara, cfg)
-        for av in camara.avisos:
-            print("AVISO:", av)
+        if a.camara == "celular":
+            # cuadrado inscrito en el campo redondo del ocular: así no quedan huecos entre campos
+            cfg.campo_ancho_mm = cfg.campo_alto_mm = round(.67 * cfg.campo_celular_mm, 3)
+            cfg.solape = .03
+            camara = cap.CamaraCelular(a.espera_foto)
+            platina.luces(0, 0)
+            input("Deje el centro del disco al centro del campo, enfoque y bloquee enfoque y exposición en el celular.\n"
+                  "Póngalo a sacar una foto cada 3 segundos y, con el celular ya disparando, presione Enter… ")
+            time.sleep(10)                               # fotos a oscuras: marcan la partida
+            platina.cero()
+        else:
+            camara = cap.CamaraOpenCV(int(a.camara), cfg)
+            for av in camara.avisos:
+                print("AVISO:", av)
     try:
-        if a.modo == "motores" and not a.sin_centrar:
+        if a.modo == "motores" and not a.sin_centrar and a.camara != "celular":
             _mover_a_mano(platina, camara, cfg, a.salida)
         campos = cap.plan_cuadricula(cfg)
         print(f"Capturando {len(campos)} campos × {len(cfg.modos)} luces (solape {cfg.solape:.0%})…")
@@ -713,6 +730,10 @@ def cmd_capturar(a):
     finally:
         platina.cerrar()
         camara.cerrar()
+    if a.camara == "celular" and a.modo == "motores":
+        print("Listo: espere unos 10 segundos y detenga el celular. Copie sus fotos al computador y use:\n"
+              f"  ordenar --fotos <carpeta del celular> --salida {a.salida}")
+        return
     for m in cfg.modos:
         print("Cuadrícula:", cap.armar_cuadricula(a.salida, m))
     print(f"Listo. Para contar: scan --deteccion fluorescencia --posiciones {os.path.join(a.salida, 'campos.csv')} "
@@ -721,6 +742,17 @@ def cmd_capturar(a):
 
 def cmd_ordenar(a):
     from . import captura as cap
+    if os.path.exists(os.path.join(a.salida, "tiempos.csv")):           # motores + celular: se reparten por la hora
+        with open(os.path.join(a.salida, "captura.json"), encoding="utf-8") as fh:
+            c = json.load(fh)["configuracion"]
+        try:
+            n, total, d = cap.ordenar_por_hora(a.fotos, a.salida, c["campo_celular_mm"])
+        except ValueError as e:
+            sys.exit(str(e))
+        print(f"{n} fotos elegidas de {total} (reloj del celular: {d:+.1f} s respecto del computador)")
+        for m in c["modos"]:
+            print("Cuadrícula:", cap.armar_cuadricula(a.salida, m))
+        return
     plan = a.plan or os.path.join(a.salida, "plan.csv")
     if not os.path.exists(plan):
         sys.exit(f"No encuentro {plan}. Primero: capturar --modo manual --salida {a.salida}")
@@ -836,7 +868,9 @@ def main(argv=None):
     k.add_argument("--config", help="captura.json (ver ejemplos/captura_ejemplo.json)")
     k.add_argument("--salida", required=True)
     k.add_argument("--puerto", help="puerto del Arduino (COM3, /dev/ttyUSB0…)")
-    k.add_argument("--camara", type=int, default=0, help="número de la cámara USB")
+    k.add_argument("--camara", default="0", help="número de la cámara USB, o «celular»: el celular en el ocular saca "
+                   "fotos por su cuenta y `ordenar` las reparte por la hora")
+    k.add_argument("--espera-foto", type=float, default=8.0, help="con celular: segundos quieto en cada campo y luz")
     k.add_argument("--modos", help="luces a fotografiar en cada campo: F,W (azul y blanca) o F")
     k.add_argument("--luces-manual", action="store_true", help="las luces no están en el Arduino: dos pasadas")
     k.add_argument("--diametro-mm", dest="diametro_mm", type=float)

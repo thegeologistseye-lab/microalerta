@@ -251,6 +251,23 @@ class CamaraOpenCV:
         self.cap.release()
 
 
+class CamaraCelular:
+    """El celular va fijo en el ocular y saca solo una foto cada pocos segundos (Open Camera: repetición sin
+    límite, enfoque y exposición bloqueados). Aquí se espera en cada campo y se anota la hora; `ordenar`
+    reparte después las fotos según cuándo se tomaron. Reemplaza a la cámara USB."""
+
+    def __init__(self, espera_s=8.0, dormir=time.sleep, reloj=time.time):
+        self.espera, self.dormir, self.reloj = espera_s, dormir, reloj
+
+    def capturar(self):
+        t = self.reloj()
+        self.dormir(self.espera)
+        return t, self.reloj()
+
+    def cerrar(self):
+        pass
+
+
 class CamaraSimulada:
     """Fotografía la escena simulada en la posición real de la platina simulada."""
 
@@ -308,9 +325,13 @@ def capturar(campos, platina, camara, cfg, carpeta, pedir=input, avisar=print):
     rec = Recorrido(platina, cfg)
     t0 = time.time()
     calidad = [cv2.IMWRITE_JPEG_QUALITY, 95]
+    tiempos = []
 
     def foto(c, modo):
         img = camara.capturar()
+        if isinstance(img, tuple):            # celular: solo queda anotado cuándo estuvo quieta la platina
+            tiempos.append({"campo": c["campo"], "modo": modo, "desde": round(img[0], 2), "hasta": round(img[1], 2)})
+            return
         cv2.imwrite(os.path.join(carpeta, f"{c['campo']}_{modo}.jpg"), img, calidad)
 
     if cfg.luces == "arduino":
@@ -334,6 +355,8 @@ def capturar(campos, platina, camara, cfg, carpeta, pedir=input, avisar=print):
                 foto(c, modo)
                 avisar(f"  {modo} {c['campo']} ({i}/{len(campos)})")
     rec.ir(0.0, 0.0)                          # deja la platina en el centro
+    if tiempos:
+        guardar_plan(tiempos, os.path.join(carpeta, "tiempos.csv"))
     guardar_plan(campos, os.path.join(carpeta, "campos.csv"))
     info = {"fecha": dt.datetime.now().isoformat(timespec="seconds"), "n_campos": len(campos),
             "duracion_s": round(time.time() - t0, 1), "modo": "motores", "configuracion": asdict(cfg)}
@@ -477,6 +500,74 @@ def ordenar_fotos(carpeta_fotos, carpeta_salida, campos, modos=("F",), orden="po
         shutil.copy2(ruta, destino)
     guardar_plan(campos, os.path.join(carpeta_salida, "campos.csv"))
     return pares
+
+
+def desfase_reloj(horas, brillos, tiempos, maximo_s=300):
+    """Segundos que el reloj del celular va adelantado respecto del computador. Las luces del Arduino hacen de
+    señal: apagadas antes y después, azul (poca luz) y blanca (mucha) en cada campo."""
+    nivel = {"F": .6, "W": 1.0}
+    desde = np.array([t["desde"] for t in tiempos])
+    hasta = np.array([t["hasta"] for t in tiempos])
+    n = np.array([nivel[t["modo"]] for t in tiempos])
+    b = np.log(np.asarray(brillos, float) + 1)
+    horas, mejor, notas = np.asarray(horas, float), [], np.arange(-maximo_s, maximo_s + .1, .5)
+    for d in notas:
+        k = np.clip(np.searchsorted(desde, horas - d, side="right") - 1, 0, len(n) - 1)
+        e = np.where((horas - d >= desde[k]) & (horas - d <= hasta[k]), n[k], 0.0)
+        mejor.append(np.corrcoef(e, b)[0, 1] if e.std() > 0 and b.std() > 0 else -1)
+    mejor = np.array(mejor)
+    return float(np.median(notas[mejor >= mejor.max() - 1e-6])), float(mejor.max())
+
+
+def ordenar_por_hora(carpeta_fotos, carpeta, campo_celular_mm):
+    """Fotos del celular tomadas mientras los motores recorrían el disco: elige para cada campo y luz la foto más
+    al centro de su espera, recorta el campo del ocular y la guarda como si viniera de la cámara USB."""
+    from .vision import campo
+    with open(os.path.join(carpeta, "tiempos.csv"), encoding="utf-8") as fh:
+        tiempos = [{**f, "desde": float(f["desde"]), "hasta": float(f["hasta"])} for f in csv.DictReader(fh)]
+    fotos = sorted((_fecha_foto(r), r) for r in (os.path.join(carpeta_fotos, f) for f in os.listdir(carpeta_fotos))
+                   if r.lower().endswith((".jpg", ".jpeg", ".png")))
+    if not fotos:
+        raise ValueError(f"No hay fotos en {carpeta_fotos}.")
+    horas = np.array([h for h, _ in fotos])
+    brillos = [cv2.imread(r, cv2.IMREAD_REDUCED_GRAYSCALE_8).mean() for _, r in fotos]
+    d, nota = desfase_reloj(horas, brillos, tiempos)
+    if nota < .6:
+        raise ValueError("Las fotos no calzan con el recorrido (luces y horas no coinciden). Revise que el celular "
+                         "haya empezado a disparar antes de partir y que las fotos sean de esta muestra.")
+    elegidas, faltan = {}, []
+    for t in tiempos:
+        q = np.abs(horas - d - (t["desde"] + t["hasta"]) / 2)
+        k = int(np.argmin(q))
+        if q[k] > (t["hasta"] - t["desde"]) / 2 - .5:
+            faltan.append(f"{t['campo']}_{t['modo']}")
+        else:
+            elegidas[t["campo"], t["modo"]] = fotos[k][1]
+    if faltan:
+        raise ValueError(f"Faltan fotos de {len(faltan)} campos ({', '.join(faltan[:5])}…): use una espera más larga "
+                         "o dispare más seguido.")
+    circ = {}
+    for (c, m), r in sorted(elegidas.items(), key=lambda q: q[0][1] != "W"):       # el círculo se ve mejor en la blanca
+        if c not in circ:
+            circ[c] = campo(cv2.imread(r))
+    buenos = [c for c in circ.values() if c]
+    if len(buenos) < len(circ) / 2:
+        raise ValueError("No se reconoce el círculo del ocular en las fotos.")
+    tipico = np.median(np.array(buenos), 0)
+    lado = int(2 * tipico[2])
+    for (c, m), r in elegidas.items():
+        q = circ[c] if circ[c] and np.abs(np.subtract(circ[c], tipico)).max() < .1 * tipico[2] else tipico
+        e = lado / (2 * q[2])
+        M = np.float32([[e, 0, lado / 2 - e * q[0]], [0, e, lado / 2 - e * q[1]]])
+        cv2.imwrite(os.path.join(carpeta, f"{c}_{m}.jpg"), cv2.warpAffine(cv2.imread(r), M, (lado, lado)),
+                    [cv2.IMWRITE_JPEG_QUALITY, 95])
+    ruta = os.path.join(carpeta, "captura.json")
+    with open(ruta, encoding="utf-8") as fh:
+        info = json.load(fh)
+    info["configuracion"].update(um_por_px=campo_celular_mm * 1000 / lado, camara_ancho=lado, camara_alto=lado)
+    with open(ruta, "w", encoding="utf-8") as fh:
+        json.dump(info, fh, indent=2, ensure_ascii=False)
+    return len(elegidas), len(fotos), d
 
 
 # ------------------------------------------------------------------ calibración de la platina
