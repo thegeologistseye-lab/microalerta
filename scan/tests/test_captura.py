@@ -327,4 +327,4 @@ def test_motores_con_celular_en_el_ocular(tmp_path):
     n = comparar(e, res, 3.0, radio_um=500)
     assert res["conteo"]["modo_captura"] == "mosaico_con_posiciones" and res["conteo"]["ajuste_posiciones"]["parejas"] >= 10
     assert n["perdidas"] <= 1 and n["contadas_de_mas"] <= 1
-    assert res["conteo"]["fraccion_filtro_analizada"] > .97
+    assert res["conteo"]["fraccion_filtro_analizada"] > .99 * (3.85 / 4) ** 2     # todo, menos 0,15 mm de borde

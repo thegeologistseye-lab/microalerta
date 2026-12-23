@@ -7,7 +7,7 @@ Pipeline en Python para detectar, medir y clasificar por forma partículas en fo
 
 ```bash
 pip install -r requirements.txt
-python -m pytest -q          # 34 pruebas con imágenes sintéticas de medidas conocidas
+python -m pytest -q          # 45 pruebas con imágenes sintéticas de medidas conocidas y 3 fotos reales
 pip install pyserial         # solo para mover la platina con el Arduino
 ```
 
@@ -36,6 +36,25 @@ python -m microalerta_scan.cli scan --config ejemplos/muestra_ejemplo.json --sal
 # o, sin archivo de configuración:
 python -m microalerta_scan.cli scan --imagenes fotos/calle/ --salida resultados/calle --diam-campo-um 4500
 ```
+
+**Para contar fibras en fotos con luz blanca** (como las del piloto), agregue `--deteccion fibras`:
+
+```bash
+python -m microalerta_scan.cli scan --imagenes fotos/calle/ --deteccion fibras --diam-campo-um 4500 --salida resultados/calle
+```
+
+El mismo contador está en la app (Proyecto · El contador), y ahí corre en el celular, sin computador. Nota en
+174 fotos reales de diciembre de 2026, con 134 fibras marcadas a mano por el equipo:
+
+| | Encontradas | Marcadas de más | Tiempo por foto |
+|---|---|---|---|
+| `oscuras` (el método anterior) | 114 de 134 (85 %) | 1.776 | ≈ 16 s |
+| `fibras` | 122 de 134 (91 %) | 16 | ≈ 0,7 s |
+
+La nota de `fibras` es con validación cruzada por placa: cada placa se evaluó con un modelo que no la vio al
+entrenar. El umbral se eligió con esas mismas fotos, así que en placas nuevas puede rendir algo menos. Se le
+escapan sobre todo las fibras muy finas, desenfocadas o de menos de 100 µm. Encuentra fibras, no plástico: eso
+lo dice Raman o FTIR.
 
 Salidas:
 - `resultado.json`: muestra, calibración por foto, conteo, intervalo de confianza del 95 % (Poisson), partículas y avisos. Es el formato para subir a la app. En `conteo` quedan el área escaneada y el área efectiva del filtro (mm²), la fracción analizada y el `limite_minimo_um`: el tamaño más pequeño que se puede medir con ese aumento (por foto, en `campos`).
@@ -162,7 +181,26 @@ campo avanzando (si tiene que retroceder, se pasa `juego_mm` y vuelve), y en cad
 del disco con el número de cada campo. Si las luces no están conectadas al Arduino, use `--luces-manual`:
 hace una pasada por luz y pide cambiarla entre ellas.
 
-**Modo manual con celular (mientras llega la cámara):**
+**Motores con el celular en el ocular (sin cámara USB):** el celular queda fijo en el ocular con el soporte y
+saca solo una foto cada 3 segundos (en Android, Open Camera: repetición sin límite, enfoque y exposición
+bloqueados). El programa espera quieto en cada campo y anota la hora; `ordenar` calza después los relojes con
+las luces, elige la mejor foto de cada campo y recorta el círculo del ocular.
+
+```bash
+python -m microalerta_scan.cli capturar --modo motores --camara celular --puerto COM3 --config captura.json --salida fotos/CALLE-R1
+# … copiar las fotos del celular al computador …
+python -m microalerta_scan.cli ordenar --fotos celular/CALLE-R1 --salida fotos/CALLE-R1
+python -m microalerta_scan.cli scan --config muestra.json --deteccion fluorescencia --posiciones fotos/CALLE-R1/campos.csv --salida resultados/CALLE-R1
+```
+
+Un disco de 21 mm son 60 campos: unos 19 minutos con las dos luces, sin nadie al lado.
+
+**Platina imprecisa:** antes de contar, `scan --posiciones` compara la franja que comparten los campos vecinos y
+corrige dónde quedó de verdad cada foto (hasta 0,3 mm). En la simulación, con errores de 50 a 100 µm o una
+calibración 3 % mala, el conteo pasó de 10–17 % de más a 0–2 %. Por eso bastan motores de $3.000 y engranajes
+impresos. `resultado.json` guarda la corrección en `ajuste_posiciones`.
+
+**Modo manual con celular:**
 
 ```bash
 python -m microalerta_scan.cli capturar --modo manual --config captura.json --salida fotos/CALLE-R1
@@ -235,7 +273,7 @@ la regla y las manchas más brillantes. Use el mismo archivo en todas las muestr
 
 ## Límites conocidos
 
-- El **papel** como filtro es un fondo difícil: su textura y sus propias fibras de celulosa generan detecciones que el clasificador tendrá que descartar. Una membrana lisa mejora mucho la detección.
+- El **papel** como filtro es un fondo difícil: con `--deteccion oscuras`, su textura y sus propias fibras de celulosa generan muchas detecciones falsas. Para fibras use `--deteccion fibras`.
 - Las fotos con un canal saturado (rojo muy intenso con Lugol) pierden contraste.
 - "Película" no se puede confirmar en 2D, porque no se mide el espesor.
 - Sin posiciones, se asume que los campos fotografiados **no se solapan**. Con `campos.csv` (captura con motores) los solapes se resuelven solos.
