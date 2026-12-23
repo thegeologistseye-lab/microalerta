@@ -52,6 +52,10 @@ class Escena:
         self.R = diametro_mm / 2
         rng = np.random.default_rng(semilla)
         self.rng_ruido = np.random.default_rng(semilla + 1000)
+        # grano del papel: fijo al disco (cada punto se ve igual en todas las fotos que lo cubren), 8 µm por punto
+        n = int(diametro_mm * 1000 / 8) + 200
+        g = cv2.GaussianBlur(np.random.default_rng(semilla + 2000).normal(size=(n, n)).astype(np.float32), (0, 0), 1.2)
+        self.grano = g / g.std()
         self.p = []
         nombres = list(POLIMEROS)
         pesos = np.array([POLIMEROS[k]["peso"] for k in nombres])
@@ -113,8 +117,9 @@ class Escena:
         X, Y = np.meshgrid(jj, ii)
         suave = self._fondo_suave(X, Y).astype(np.float32)
         rng = self.rng_ruido
-        textura = cv2.GaussianBlur(rng.normal(0, 1, (h, w)).astype(np.float32), (0, 0), 2.5)
-        textura /= textura.std() + 1e-6
+        c = self.grano.shape[0] / 2
+        textura = cv2.remap(self.grano, (X * 125 + c).astype(np.float32), (Y * 125 + c).astype(np.float32),
+                            cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
         dentro = (X ** 2 + Y ** 2) <= self.R ** 2
         if modo == "F":
             base = np.array([5, 14, 24], np.float32)                         # papel teñido, débil

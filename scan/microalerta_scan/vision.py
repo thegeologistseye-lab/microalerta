@@ -4,6 +4,8 @@ Idea central: las tinciones (Lugol, azul de metileno) colorean TODO el papel, as
 absoluto no sirve. Se trabaja con la razón intensidad / fondo local: una partícula es una
 región claramente más oscura que el papel que la rodea, sin importar el color de la tinción.
 """
+import math
+
 import numpy as np
 import cv2
 from scipy import ndimage as ndi
@@ -11,58 +13,73 @@ from skimage import filters, morphology, measure, segmentation, feature
 
 
 # ---------------------------------------------------------------- campo visual
-def _ajustar_circulo(pts, forma):
-    """Ajuste algebraico (Kåsa) solo con puntos del contorno que NO están en el borde de la foto:
-    si el círculo del ocular sale de la imagen, igual se recupera su radio real."""
-    h, w = forma
-    libre = (pts[:, 0] > 2) & (pts[:, 0] < w - 3) & (pts[:, 1] > 2) & (pts[:, 1] < h - 3)
-    q = pts[libre] if libre.sum() >= 20 else pts
-    x, y = q[:, 0], q[:, 1]
-    A = np.column_stack([x, y, np.ones_like(x)])
-    b = x ** 2 + y ** 2
-    (a1, a2, a3), *_ = np.linalg.lstsq(A, b, rcond=None)
-    cx, cy = a1 / 2, a2 / 2
-    r = np.sqrt(max(a3 + cx ** 2 + cy ** 2, 1.0))
-    if not np.isfinite(r) or r > 3 * max(h, w):
-        (cx, cy), r = cv2.minEnclosingCircle(cv2.convexHull(pts.astype(np.float32)))
-    return (float(cx), float(cy)), float(r)
+def _circulo(b, v):
+    """Círculo que mejor calza con el contorno de una zona iluminada (b) de la foto (v): (nota, cx, cy, r)."""
+    H, W = b.shape
+    P = set()
+    for y in np.nonzero(b.any(1))[0]:                       # contorno exterior: extremos de cada fila y columna
+        x = np.nonzero(b[y])[0]
+        P |= {(int(x[0]), int(y)), (int(x[-1]), int(y))}
+    for x in np.nonzero(b.any(0))[0]:
+        y = np.nonzero(b[:, x])[0]
+        P |= {(int(x), int(y[0])), (int(x), int(y[-1]))}
+    t = q = np.array(sorted((x, y) for x, y in P if 2 < x < W - 3 and 2 < y < H - 3), float)
+    if len(q) < 30:
+        return 0, 0, 0, 0
+    for _ in range(8):                                      # suelta lo que se aleja (borde del filtro, sombras)
+        A = np.column_stack([q, np.ones(len(q))])
+        a, c, d = np.linalg.solve(A.T @ A + 1e-6 * np.eye(3), A.T @ (q ** 2).sum(1))
+        cx, cy = a / 2, c / 2
+        r = math.sqrt(max(d + cx * cx + cy * cy, 1))
+        dif = np.abs(np.hypot(t[:, 0] - cx, t[:, 1] - cy) - r)
+        k = dif <= max(1.5, float(np.median(dif)))
+        if k.sum() < 20:
+            break
+        q = t[k]
+    if not .1 * max(H, W) < r < 1.2 * max(H, W):
+        return 0, 0, 0, 0
+    y, x = np.mgrid[0:H, 0:W]
+    dentro = (x - cx) ** 2 + (y - cy) ** 2 <= r * r
+    lleno = (b & dentro).sum() / max(dentro.sum(), 1)
+    fuera = (b & ~dentro).sum() / max(b.sum(), 1)
+    calza = (np.abs(np.hypot(t[:, 0] - cx, t[:, 1] - cy) - r) <= 2).mean()
+    s = []                                                  # salto de brillo al cruzar el borde
+    for i in range(72):
+        c, n = math.cos(math.pi * i / 36), math.sin(math.pi * i / 36)
+        z = [float(v[int(cy + q * r * n), int(cx + q * r * c)])
+             if 0 <= cy + q * r * n < H and 0 <= cx + q * r * c < W else None for q in (.94, 1.06)]
+        if None not in z:
+            s.append((z[0] - z[1]) / (z[0] + z[1] + 10))
+    if len(s) < 20:
+        return 0, 0, 0, 0
+    return float((lleno * (1 - fuera) ** 2 * calza) ** .5 * max(np.median(s), 0)), cx, cy, r
+
+
+def campo(img):
+    """Círculo iluminado del ocular (cx, cy, r) en píxeles de la foto, o None si la foto no lo tiene."""
+    h, w = img.shape[:2]
+    e = 400 / max(h, w)
+    v = cv2.resize(img, (max(1, round(w * e)), max(1, round(h * e))), interpolation=cv2.INTER_AREA).max(axis=2)
+    v = cv2.blur(cv2.blur(v, (5, 5)), (5, 5))
+    u, _ = cv2.threshold(v, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+    mejor = (0, 0, 0, 0)
+    for k in (1, .7, .5, .35, .22, .13):                    # el filtro puede tapar parte del campo: umbrales más bajos
+        n, lab, st, _ = cv2.connectedComponentsWithStats((v > k * u).astype(np.uint8), connectivity=8)
+        if n > 1:
+            mejor = max(mejor, _circulo(lab == 1 + int(np.argmax(st[1:, 4])), v))
+    return tuple(float(a / e) for a in mejor[1:]) if mejor[0] > .1 else None
 
 
 def detectar_campo(img_bgr, margen=0.04):
-    """Encuentra el círculo iluminado del ocular. Devuelve (mascara uint8, (cx, cy, r)).
-    Soporta círculos cortados por el borde de la foto."""
+    """Máscara (uint8) del círculo iluminado del ocular, sin su borde, y el círculo (cx, cy, r).
+    Sin círculo claro devuelve toda la foto y None."""
     h, w = img_bgr.shape[:2]
-    esc = 600.0 / max(h, w)
-    peq = cv2.resize(img_bgr, (int(w * esc), int(h * esc)), interpolation=cv2.INTER_AREA)
-    v = cv2.GaussianBlur(peq.max(axis=2), (0, 0), 3)
-    _, bw = cv2.threshold(v, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
-    bw = cv2.morphologyEx(bw, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15)))
-    n, lab, stats, _ = cv2.connectedComponentsWithStats(bw)
-    mejor, mejor_score, mejor_circ = None, -1, None
-    for i in range(1, n):
-        area = stats[i, cv2.CC_STAT_AREA]
-        if area < 0.02 * bw.size:
-            continue
-        comp = (lab == i).astype(np.uint8)
-        cnts, _ = cv2.findContours(comp, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
-        cnt = max(cnts, key=cv2.contourArea).reshape(-1, 2).astype(np.float64)
-        (cx, cy), r = _ajustar_circulo(cnt, bw.shape)
-        circ = np.zeros_like(comp)
-        cv2.circle(circ, (int(cx), int(cy)), int(r), 1, -1)
-        relleno = area / max(circ.sum(), 1)       # cuán "lleno" está el círculo (área recortada por la foto)
-        score = area * relleno ** 3
-        if score > mejor_score:
-            mejor, mejor_score, mejor_circ = i, score, (cx, cy, r)
-    if mejor is None:                              # sin círculo claro: usar toda la imagen
+    c = campo(img_bgr)
+    if c is None:
         return np.full((h, w), 255, np.uint8), None
-    cx, cy, r = (c / esc for c in mejor_circ)
     mask = np.zeros((h, w), np.uint8)
-    cv2.circle(mask, (int(cx), int(cy)), int(r * (1 - margen)), 255, -1)
-    # el círculo puede extenderse fuera de la foto: intersectar con la región realmente iluminada
-    ilum = cv2.resize((lab == mejor).astype(np.uint8) * 255, (w, h), interpolation=cv2.INTER_NEAREST)
-    ilum = cv2.erode(ilum, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (int(r * margen * 2) | 1,) * 2))
-    mask = cv2.bitwise_and(mask, ilum)
-    return mask, (float(cx), float(cy), float(r))
+    cv2.circle(mask, (int(c[0]), int(c[1])), int(c[2] * (1 - margen)), 255, -1)
+    return mask, c
 
 
 # ---------------------------------------------------------------- fondo

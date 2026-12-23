@@ -18,6 +18,7 @@ import math
 import os
 import re
 import sys
+import time
 
 import cv2
 import numpy as np
@@ -29,8 +30,9 @@ from .calibracion import corregir_flat, um_por_px_desde_campo, um_por_px_desde_m
 from .vision import detectar_campo, segmentar, alinear
 from .rasgos import medir
 from .muestra import fraccion_analizada, resumen_conteo, evaluar_campana
-from .mosaico import Campo, resolver_solapes
+from .mosaico import Campo, refinar_posiciones, resolver_solapes
 from .fluorescencia import segmentar_fluorescencia, color_fluorescencia
+from .fibras import segmentar_fibras
 
 EXT = (".jpg", ".jpeg", ".png", ".tif", ".tiff", ".bmp")
 IGNORAR = ("cuadricula", "vista_previa", "grilla_manual")
@@ -206,6 +208,25 @@ def cmd_scan(a):
     if um_px_fijo is None and um_ficha:
         um_px_fijo = float(um_ficha)
 
+    ajuste = None
+    if posiciones and um_px_fijo:
+        fotos, mascaras = {}, {}
+        for k, g in grupos.items():
+            if os.path.basename(k) in posiciones:
+                img = leer(g.get("blanca") or g["fluo"])
+                fotos[os.path.basename(k)] = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+                if p["detectar_campo_circular"]:
+                    mascaras[os.path.basename(k)] = detectar_campo(img, .08)[0]
+        if len({f.shape for f in fotos.values()}) == 1:
+            posiciones, ajuste = refinar_posiciones(fotos, posiciones, um_px_fijo, mascaras)
+        if ajuste:
+            print(f"Posiciones corregidas con las franjas comunes: giro de la foto {ajuste['giro_grados'] or 0:g}°, "
+                  f"{ajuste['mediana_um']:.0f} µm en la mediana, "
+                  f"{ajuste['maximo_um']:.0f} µm como máximo ({ajuste['parejas']} parejas de vecinos)")
+            if ajuste["mediana_um"] > 100:
+                avisos_inicio.append("La platina se desvió más de 100 µm en la mediana: repita calibrar-platina.")
+        del fotos, mascaras
+
     os.makedirs(os.path.join(a.salida, "superpuestas"), exist_ok=True)
     os.makedirs(os.path.join(a.salida, "recortes"), exist_ok=True)
 
@@ -268,6 +289,8 @@ def cmd_scan(a):
         if fluo_modo:
             fluo = img
             etiquetas, fibra, razon, umbrales, mask = segmentar_fluorescencia(img, mask, p, um_px)
+        elif deteccion == "fibras":
+            etiquetas, fibra, razon, umbrales, mask, lista = segmentar_fibras(img, circ)
         else:
             if "pol" in g:
                 pol, _, cc = alinear(img, leer(g["pol"]))
@@ -277,6 +300,11 @@ def cmd_scan(a):
                 reg_info["correlacion_fluo"] = cc
             etiquetas, fibra, razon, umbrales, mask = segmentar(img, mask, p, um_px)
         filas = medir(etiquetas, img, razon, fibra, mask, p, um_px, pol, fluo)
+        if deteccion == "fibras":                       # forma y largo salen del recorrido, no de la mancha dibujada
+            diam = (2 * circ[2] if circ else math.hypot(*img.shape[:2])) * (um_px or 1.0)
+            for f in filas:
+                q = lista[f["id"] - 1]
+                f.update(forma="fibra", largo_um=q["largo"] * diam, p_fibra=round(q["prob"], 3))
         for f in filas:
             f["color_fluo"] = f["razon_rg_fluo"] = None
             if fluo_modo:
@@ -403,6 +431,7 @@ def cmd_scan(a):
                    "area_escaneada_mm2": area_campos_mm2, "area_filtro_efectiva_mm2": area_filtro,
                    "filtro_completo": bool(meta.get("filtro_completo", False)),
                    "limite_minimo_um": lim_global, "modo_captura": modo_captura, "deteccion": deteccion,
+                   "ajuste_posiciones": ajuste,
                    **({"umbral_fluorescencia": p.get("fluo_umbral_min"), "origen_umbral": origen_umbral}
                       if fluo_modo else {})},
         "particulas": [{k: f[k] for k in ("campo", "id", "forma", "largo_um", "ancho_um", "area_um2",
@@ -419,7 +448,7 @@ def cmd_scan(a):
             "circularidad", "solidez", "excentricidad", "rugosidad_borde", "curvatura", "contraste_medio",
             "contraste_max", "dL", "da", "db", "uniformidad_L", "uniformidad_color", "frac_cresta",
             "indice_birrefringencia", "birrefringencia_p95", "frac_brillante_pol", "indice_fluorescencia",
-            "color_fluo", "razon_rg_fluo", "toca_borde_campo", "bajo_limite", "fuera_de_su_zona", "contada", "cx_px", "cy_px",
+            "p_fibra", "color_fluo", "razon_rg_fluo", "toca_borde_campo", "bajo_limite", "fuera_de_su_zona", "contada", "cx_px", "cy_px",
             "x_filtro_mm", "y_filtro_mm",
             "unidad", "recorte"]
     pd.DataFrame(todas).reindex(columns=cols).to_csv(os.path.join(a.salida, "particulas.csv"), index=False)
@@ -602,18 +631,23 @@ def _cfg_captura(a):
 
 def _mover_a_mano(platina, camara, cfg, carpeta):
     """Antes de capturar: mover la platina con el teclado hasta dejar el centro del disco al centro
-    de la imagen y enfocar. Cada orden guarda vista_previa.jpg (y la muestra si hay ventana)."""
-    from .captura import Recorrido
+    de la imagen y enfocar. Cada orden guarda vista_previa.jpg (y la muestra si hay ventana); con el
+    celular en el ocular se mira en su pantalla."""
+    from .captura import CamaraCelular, Recorrido
+    ver = not isinstance(camara, CamaraCelular)
     rec = Recorrido(platina, cfg)
     platina.cero()
+    platina.luces(0, cfg.brillo_blanca)
     x = y = 0.0
     ventana = True
-    print("Mueva la platina hasta que el centro del disco quede al centro de la imagen.\n"
-          "Órdenes: x 0.5 · y -1 · luz azul · luz blanca · listo")
+    print("Mueva la platina hasta que el centro del disco quede al centro de la imagen"
+          + ("" if ver else " (mire la pantalla del celular)") + ".\n"
+          "Órdenes: x 0.5 · y -1 · luz azul · luz blanca · luz blanca 40 (brillo, de 0 a 255) · listo")
     while True:
-        img = camara.capturar()
-        cv2.imwrite(os.path.join(carpeta, "vista_previa.jpg"), img)
-        if ventana:
+        if ver:
+            img = camara.capturar()
+            cv2.imwrite(os.path.join(carpeta, "vista_previa.jpg"), img)
+        if ver and ventana:
             try:
                 cv2.imshow("MicroAlerta", cv2.resize(img, None, fx=0.4, fy=0.4))
                 cv2.waitKey(1)
@@ -626,7 +660,10 @@ def _mover_a_mano(platina, camara, cfg, carpeta):
         if orden[0] == "listo":
             break
         if orden[0] == "luz" and len(orden) > 1:
-            platina.luces(cfg.brillo_azul, 0) if orden[1].startswith("az") else platina.luces(0, cfg.brillo_blanca)
+            azul = orden[1].startswith("az")
+            if len(orden) > 2 and orden[2].isdigit():
+                setattr(cfg, "brillo_azul" if azul else "brillo_blanca", min(int(orden[2]), 255))
+            platina.luces(cfg.brillo_azul, 0) if azul else platina.luces(0, cfg.brillo_blanca)
             continue
         try:
             d = float(orden[1])
@@ -679,18 +716,35 @@ def cmd_capturar(a):
         if not a.puerto:
             sys.exit("Falta --puerto (por ejemplo COM3 en Windows o /dev/ttyUSB0 en Linux).")
         platina = cap.PlatinaSerial(a.puerto)
-        camara = cap.CamaraOpenCV(a.camara, cfg)
-        for av in camara.avisos:
-            print("AVISO:", av)
+        if a.camara == "celular":
+            # cuadrado inscrito en el campo redondo del ocular: así no quedan huecos entre campos
+            cfg.campo_ancho_mm = cfg.campo_alto_mm = round(.67 * cfg.campo_celular_mm, 3)
+            cfg.solape = .03
+            camara = cap.CamaraCelular(a.espera_foto)
+        else:
+            camara = cap.CamaraOpenCV(int(a.camara), cfg)
+            for av in camara.avisos:
+                print("AVISO:", av)
     try:
         if a.modo == "motores" and not a.sin_centrar:
+            if a.camara == "celular":
+                print("Con la luz azul, enfoque y bloquee enfoque y exposición en el celular. Si después la luz blanca se "
+                      "ve quemada, baje su brillo.")
             _mover_a_mano(platina, camara, cfg, a.salida)
+        if a.modo == "motores" and a.camara == "celular":
+            platina.luces(0, 0)
+            input("Ponga el celular a sacar una foto cada 3 segundos y, cuando ya esté disparando, presione Enter… ")
+            time.sleep(10)                               # fotos a oscuras: marcan la partida
         campos = cap.plan_cuadricula(cfg)
         print(f"Capturando {len(campos)} campos × {len(cfg.modos)} luces (solape {cfg.solape:.0%})…")
         cap.capturar(campos, platina, camara, cfg, a.salida)
     finally:
         platina.cerrar()
         camara.cerrar()
+    if a.camara == "celular" and a.modo == "motores":
+        print("Listo: espere unos 10 segundos y detenga el celular. Copie sus fotos al computador y use:\n"
+              f"  ordenar --fotos <carpeta del celular> --salida {a.salida}")
+        return
     for m in cfg.modos:
         print("Cuadrícula:", cap.armar_cuadricula(a.salida, m))
     print(f"Listo. Para contar: scan --deteccion fluorescencia --posiciones {os.path.join(a.salida, 'campos.csv')} "
@@ -699,6 +753,17 @@ def cmd_capturar(a):
 
 def cmd_ordenar(a):
     from . import captura as cap
+    if os.path.exists(os.path.join(a.salida, "tiempos.csv")):           # motores + celular: se reparten por la hora
+        with open(os.path.join(a.salida, "captura.json"), encoding="utf-8") as fh:
+            c = json.load(fh)["configuracion"]
+        try:
+            n, total, d = cap.ordenar_por_hora(a.fotos, a.salida, c["campo_celular_mm"])
+        except ValueError as e:
+            sys.exit(str(e))
+        print(f"{n} fotos elegidas de {total} (reloj del celular: {d:+.1f} s respecto del computador)")
+        for m in c["modos"]:
+            print("Cuadrícula:", cap.armar_cuadricula(a.salida, m))
+        return
     plan = a.plan or os.path.join(a.salida, "plan.csv")
     if not os.path.exists(plan):
         sys.exit(f"No encuentro {plan}. Primero: capturar --modo manual --salida {a.salida}")
@@ -782,7 +847,7 @@ def main(argv=None):
     s.add_argument("--incluir-duplicados", action="store_true", help="no omitir fotos repetidas")
     s.add_argument("--tolerancia-duplicado", type=int, default=6, help="bits distintos (de 256) para considerar duplicado")
     s.add_argument("--sin-campo-circular", action="store_true", help="imágenes del escáner (sin ocular)")
-    s.add_argument("--deteccion", choices=["oscuras", "fluorescencia"],
+    s.add_argument("--deteccion", choices=["fibras", "oscuras", "fluorescencia"],
                    help="oscuras: partículas oscuras en luz blanca (_W). fluorescencia: partículas que brillan "
                         "con Rojo de Nilo en la foto _F (por defecto, lo que diga la ficha; si no, oscuras)")
     s.set_defaults(f=cmd_scan)
@@ -814,7 +879,9 @@ def main(argv=None):
     k.add_argument("--config", help="captura.json (ver ejemplos/captura_ejemplo.json)")
     k.add_argument("--salida", required=True)
     k.add_argument("--puerto", help="puerto del Arduino (COM3, /dev/ttyUSB0…)")
-    k.add_argument("--camara", type=int, default=0, help="número de la cámara USB")
+    k.add_argument("--camara", default="0", help="número de la cámara USB, o «celular»: el celular en el ocular saca "
+                   "fotos por su cuenta y `ordenar` las reparte por la hora")
+    k.add_argument("--espera-foto", type=float, default=8.0, help="con celular: segundos quieto en cada campo y luz")
     k.add_argument("--modos", help="luces a fotografiar en cada campo: F,W (azul y blanca) o F")
     k.add_argument("--luces-manual", action="store_true", help="las luces no están en el Arduino: dos pasadas")
     k.add_argument("--diametro-mm", dest="diametro_mm", type=float)

@@ -2,7 +2,7 @@
 // - Fotos, espectros, íconos y fuentes: primero la copia guardada (rápido y sin señal).
 // - La app y las listas de reportes y galería: primero la red; si no hay señal, la copia guardada.
 // - El resto de la API (iniciar sesión, enviar reportes) siempre va a la red.
-const CACHE = "microalerta-v34";
+const CACHE = "microalerta-v35";
 const SHELL = ["/", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png", "/logo-mark.png", "/logo-full.jpg"];
 const LISTAS = ["/api/gallery", "/api/reports", "/api/health", "/api/me"];
 
@@ -34,7 +34,7 @@ self.addEventListener("fetch", e => {
   const url = new URL(req.url);
   const fuente = url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com";
   if (url.origin !== location.origin && !fuente) return;
-  if (fuente || /^\/(galeria|raman|paisajes|icons|api\/galeria)\//.test(url.pathname) || /^\/logo-/.test(url.pathname)) {
+  if (fuente || /^\/(galeria|raman|paisajes|contador|icons|api\/galeria)\//.test(url.pathname) || /^\/logo-/.test(url.pathname)) {
     e.respondWith(primeroCopia(req));
   } else if (url.pathname.startsWith("/api/")) {
     if (LISTAS.includes(url.pathname)) e.respondWith(primeroRed(req));
