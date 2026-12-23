@@ -31,7 +31,7 @@ Colegio Cervantino, Copiapó.
 - **Galería del microscopio** por categoría (fibras, fragmentos, films, orgánicas, Raman).
 - **Excel** (`/api/export.xlsx`, solo admin): reportes, resumen por punto y notas.
 - **Colegios de la red** (`/api/schools`): cualquier cuenta registra un colegio; aparece en el mapa cuando un admin lo aprueba.
-- **Datos reales de campañas** (`/api/campaigns`, escribir solo admin): reemplazan los datos de ejemplo de los sectores del colegio.
+- **Datos reales de campañas** (`/api/campaigns`, escribir solo admin): reemplazan los datos de simulación de los sectores del colegio.
 - **Seguridad**: contraseñas con hash, límite de intentos de inicio de sesión, fotos
   re-codificadas (se borran metadatos como la ubicación GPS), fotos de reportes visibles
   solo para su autor y los admin.
