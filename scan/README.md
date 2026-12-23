@@ -7,7 +7,7 @@ Pipeline en Python para detectar, medir y clasificar por forma partículas en fo
 
 ```bash
 pip install -r requirements.txt
-python -m pytest -q          # 45 pruebas con imágenes sintéticas de medidas conocidas y 3 fotos reales
+python -m pytest -q          # 46 pruebas con imágenes sintéticas de medidas conocidas y 3 fotos reales
 pip install pyserial         # solo para mover la platina con el Arduino
 ```
 
@@ -183,8 +183,11 @@ hace una pasada por luz y pide cambiarla entre ellas.
 
 **Motores con el celular en el ocular (sin cámara USB):** el celular queda fijo en el ocular con el soporte y
 saca solo una foto cada 3 segundos (en Android, Open Camera: repetición sin límite, enfoque y exposición
-bloqueados). El programa espera quieto en cada campo y anota la hora; `ordenar` calza después los relojes con
-las luces, elige la mejor foto de cada campo y recorta el círculo del ocular.
+bloqueados). Con los motores montados no se giran las perillas a mano: el disco se centra con órdenes (`x 0.5`,
+`y -1`, `luz azul`, `luz blanca 40`, `listo`) mirando la pantalla del celular. El enfoque y la exposición se
+bloquean con la luz azul; si con eso la blanca se ve quemada, se baja su brillo (0 a 255). Después, el programa
+espera quieto en cada campo y anota la hora; `ordenar` calza los relojes con las luces, elige la mejor foto de
+cada campo y recorta el círculo del ocular.
 
 ```bash
 python -m microalerta_scan.cli capturar --modo motores --camara celular --puerto COM3 --config captura.json --salida fotos/CALLE-R1

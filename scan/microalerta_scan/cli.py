@@ -631,18 +631,23 @@ def _cfg_captura(a):
 
 def _mover_a_mano(platina, camara, cfg, carpeta):
     """Antes de capturar: mover la platina con el teclado hasta dejar el centro del disco al centro
-    de la imagen y enfocar. Cada orden guarda vista_previa.jpg (y la muestra si hay ventana)."""
-    from .captura import Recorrido
+    de la imagen y enfocar. Cada orden guarda vista_previa.jpg (y la muestra si hay ventana); con el
+    celular en el ocular se mira en su pantalla."""
+    from .captura import CamaraCelular, Recorrido
+    ver = not isinstance(camara, CamaraCelular)
     rec = Recorrido(platina, cfg)
     platina.cero()
+    platina.luces(0, cfg.brillo_blanca)
     x = y = 0.0
     ventana = True
-    print("Mueva la platina hasta que el centro del disco quede al centro de la imagen.\n"
-          "Órdenes: x 0.5 · y -1 · luz azul · luz blanca · listo")
+    print("Mueva la platina hasta que el centro del disco quede al centro de la imagen"
+          + ("" if ver else " (mire la pantalla del celular)") + ".\n"
+          "Órdenes: x 0.5 · y -1 · luz azul · luz blanca · luz blanca 40 (brillo, de 0 a 255) · listo")
     while True:
-        img = camara.capturar()
-        cv2.imwrite(os.path.join(carpeta, "vista_previa.jpg"), img)
-        if ventana:
+        if ver:
+            img = camara.capturar()
+            cv2.imwrite(os.path.join(carpeta, "vista_previa.jpg"), img)
+        if ver and ventana:
             try:
                 cv2.imshow("MicroAlerta", cv2.resize(img, None, fx=0.4, fy=0.4))
                 cv2.waitKey(1)
@@ -655,7 +660,10 @@ def _mover_a_mano(platina, camara, cfg, carpeta):
         if orden[0] == "listo":
             break
         if orden[0] == "luz" and len(orden) > 1:
-            platina.luces(cfg.brillo_azul, 0) if orden[1].startswith("az") else platina.luces(0, cfg.brillo_blanca)
+            azul = orden[1].startswith("az")
+            if len(orden) > 2 and orden[2].isdigit():
+                setattr(cfg, "brillo_azul" if azul else "brillo_blanca", min(int(orden[2]), 255))
+            platina.luces(cfg.brillo_azul, 0) if azul else platina.luces(0, cfg.brillo_blanca)
             continue
         try:
             d = float(orden[1])
@@ -713,18 +721,20 @@ def cmd_capturar(a):
             cfg.campo_ancho_mm = cfg.campo_alto_mm = round(.67 * cfg.campo_celular_mm, 3)
             cfg.solape = .03
             camara = cap.CamaraCelular(a.espera_foto)
-            platina.luces(0, 0)
-            input("Deje el centro del disco al centro del campo, enfoque y bloquee enfoque y exposición en el celular.\n"
-                  "Póngalo a sacar una foto cada 3 segundos y, con el celular ya disparando, presione Enter… ")
-            time.sleep(10)                               # fotos a oscuras: marcan la partida
-            platina.cero()
         else:
             camara = cap.CamaraOpenCV(int(a.camara), cfg)
             for av in camara.avisos:
                 print("AVISO:", av)
     try:
-        if a.modo == "motores" and not a.sin_centrar and a.camara != "celular":
+        if a.modo == "motores" and not a.sin_centrar:
+            if a.camara == "celular":
+                print("Con la luz azul, enfoque y bloquee enfoque y exposición en el celular. Si después la luz blanca se "
+                      "ve quemada, baje su brillo.")
             _mover_a_mano(platina, camara, cfg, a.salida)
+        if a.modo == "motores" and a.camara == "celular":
+            platina.luces(0, 0)
+            input("Ponga el celular a sacar una foto cada 3 segundos y, cuando ya esté disparando, presione Enter… ")
+            time.sleep(10)                               # fotos a oscuras: marcan la partida
         campos = cap.plan_cuadricula(cfg)
         print(f"Capturando {len(campos)} campos × {len(cfg.modos)} luces (solape {cfg.solape:.0%})…")
         cap.capturar(campos, platina, camara, cfg, a.salida)

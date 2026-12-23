@@ -6,4 +6,4 @@ perillas de la platina, cuadrícula del disco y prueba simulada sin equipo.
 No asigna polímeros por color: clasifica forma (fibra/fragmento/película) y, si hay un
 modelo entrenado con etiquetas validadas, la probabilidad de que la partícula sea PCM.
 """
-__version__ = "0.2.3"
+__version__ = "0.3.0"

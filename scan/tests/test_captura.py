@@ -276,6 +276,22 @@ def test_sin_detalle_en_comun_no_mueve_nada():
     assert info["parejas"] == 0 and q == pytest.approx(pos)
 
 
+def test_con_celular_el_disco_se_centra_con_ordenes(tmp_path, monkeypatch):
+    """Con los motores montados las perillas no se giran a mano: se centra con órdenes, mirando el celular."""
+    from microalerta_scan import captura as cap
+    from microalerta_scan.cli import main
+    visto, platina = {}, PlatinaSimulada(ConfigCaptura())
+    ordenes = iter(["x 0.5", "luz blanca 40", "y", "listo", ""])
+    monkeypatch.setattr(cap, "PlatinaSerial", lambda puerto: platina)
+    monkeypatch.setattr(time, "sleep", lambda s: visto.setdefault("esperas", []).append(s))
+    monkeypatch.setattr("builtins.input", lambda *_: (visto.setdefault("x", []).append(round(platina.cmd[0], 1)), next(ordenes))[1])
+    monkeypatch.setattr(cap, "capturar", lambda campos, p, camara, cfg, carpeta: visto.update(
+        luz=p.luz, blanca=cfg.brillo_blanca, campos=len(campos), cero=tuple(p.cmd)))
+    main(["capturar", "--modo", "motores", "--camara", "celular", "--puerto", "COM3", "--salida", str(tmp_path / "d")])
+    assert visto == {"x": [0, .5, .5, .5, 0], "esperas": [10], "luz": (0, 0), "blanca": 40, "campos": 60, "cero": (0, 0)}
+    assert not (tmp_path / "d" / "vista_previa.jpg").exists()
+
+
 def test_motores_con_celular_en_el_ocular(tmp_path):
     """Recorrido completo sin cámara USB: el celular dispara solo cada 3 s, con su reloj corrido, puesto en un
     ángulo cualquiera y descentrado; la platina se equivoca 60 µm y sus pasos por mm están 5 % malos. El conteo
