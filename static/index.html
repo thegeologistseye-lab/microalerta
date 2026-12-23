@@ -7,6 +7,7 @@
 <meta name="theme-color" content="#0f2b4c">
 <meta name="description" content="Monitoreo ciudadano de partículas compatibles con microplásticos depositadas desde el aire en Atacama.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,600;0,700;0,800;1,800;1,900&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<script>try{const t=JSON.parse(localStorage.getItem("ma_set")||"{}").th;if(t=="dark"||t=="light")document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
 :root{--bg:#eef3f5;--sf:#fff;--ink:#0f2b4c;--mute:#52627a;--line:#d2dce3;--ac:#c4490c;--on:#fff;--sand:#f2a900;--soft:#dcf2f4;--tq:#0e9fae;
 --land:#efe2c8;--sea:#a9c9d6;--sea2:#7fa9bd;--andes:#cdb48a;--andes2:#a98d62;--road:#9c8a6c;--river:#3f86ad;--valley:#9db77a;--coast:#e9dcc0;--city:#d9c9ad;--hwy:#c9832f;--ground:#e8dcc4;--court:#efe8d8;--street:#a89e8c;--roof:#c7c3bb;--roof2:#8f8a80;
@@ -359,9 +360,9 @@ html[lang=en] .explain::before{content:"Note"}html[lang=en] .explain.s::before{c
 .strip small{position:absolute;left:6px;bottom:6px;font:700 .68rem "Atkinson Hyperlegible",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:rgba(0,0,0,.55);padding:2px 6px;border-radius:4px}
 #iFotos[hidden]{display:none}
 /* etiqueta de la placa en el paisaje */
-.dishlbl{position:absolute;right:calc(28% - 46px);bottom:92px;font:700 .68rem "Atkinson Hyperlegible",sans-serif;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.8);padding-bottom:12px;border-bottom:0}
-.dishlbl::after{content:"";position:absolute;left:50%;bottom:0;width:1px;height:10px;background:rgba(255,255,255,.6)}
-.hero{position:relative}.dishlbl{z-index:1}
+.dishlbl{position:absolute;right:calc(28% - 46px);bottom:92px;font:700 .68rem "Atkinson Hyperlegible",sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#fff;padding:2px 8px;margin-bottom:12px;border-radius:99px;background:rgba(11,31,58,.6)}
+.dishlbl::after{content:"";position:absolute;left:50%;top:100%;width:1px;height:10px;background:rgba(255,255,255,.6)}
+.hero{position:relative}.dishlbl{z-index:1}.hero .shareb{background:rgba(11,31,58,.55)}
 /* menú inferior más plano */
 nav{border-radius:18px;box-shadow:0 6px 18px rgba(11,31,58,.22)}
 nav button{border-radius:12px;position:relative}
@@ -666,6 +667,7 @@ html.grande{font-size:112.5%}html.grande body{font-size:19.5px}
 </main>
 
 <dialog id="set"><h2>Ajustes y unidades</h2>
+ <h3>Apariencia</h3><div class="seg" data-k="th"><button data-v="auto">Automático</button><button data-v="light">Claro</button><button data-v="dark">Oscuro</button></div><p class="note">Automático sigue el tema de tu celular. En claro los paisajes son de día; en oscuro, de noche. Son ilustraciones 3D, no fotografías.</p>
  <h3>Resultado del inicio</h3><div class="seg" data-k="v"><button data-v="auto">Automático</button><button data-v="color">Colores</button><button data-v="num">Números</button></div><p class="note">Automático: colores en modo Simple y números en Experto.</p>
  <h3>Visión</h3><div class="seg" data-k="cb"><button data-v="no">Colores habituales</button><button data-v="si">Modo daltónico</button></div><p class="note">El modo daltónico cambia el verde, amarillo, naranja y rojo por una escala de amarillo a rojo oscuro que se distingue por lo clara u oscura. Cada color siempre va con su nombre.</p>
  <h3>Tamaño de letra</h3><div class="seg" data-k="tx"><button data-v="n">Normal</button><button data-v="g">Grande</button></div>
@@ -686,6 +688,7 @@ html.grande{font-size:112.5%}html.grande body{font-size:19.5px}
  <button id="bienvSi">Empezar el recorrido</button><button class="sec" id="bienvNo">Ahora no</button><p class="note">Puedes hacerlo cuando quieras desde el menú ☰.</p></dialog>
 <dialog id="prefs" aria-labelledby="prefsT"><h2 id="prefsT">Ajusta la app a ti</h2><p class="mute">Puedes cambiarlo cuando quieras en el menú ☰ · Ajustes.</p>
  <h3>Idioma</h3><div class="seg" id="prefL" role="group" aria-label="Idioma"><button type="button" data-l="es">Español</button><button type="button" data-l="en">English</button></div>
+ <h3>Apariencia</h3><div class="seg" data-k="th"><button data-v="auto">Automático</button><button data-v="light">Claro</button><button data-v="dark">Oscuro</button></div>
  <h3>¿Distingues bien el rojo del verde?</h3><div class="seg" data-k="cb"><button data-v="no">Sí</button><button data-v="si">No: modo daltónico</button></div>
  <h3>Tamaño de letra</h3><div class="seg" data-k="tx"><button data-v="n">Normal</button><button data-v="g">Grande</button></div>
  <button id="prefsOk">Listo</button></dialog>
@@ -720,7 +723,7 @@ const EN={
 "Con luz azul y un filtro naranjo, los plásticos brillan. El microscopio fotografía el disco en una cuadrícula y MicroAlerta Scan cuenta lo que brilla, desde 20 µm.":"Under blue light with an orange filter, plastics glow. The microscope photographs the disc in a grid and MicroAlerta Scan counts what glows, from 20 µm.",
 "En el piloto se usaron Lugol y azul de metileno para descartar material orgánico. El agua oxigenada al 30 % y la acetona del tinte las maneja solo un adulto, con lentes y guantes de nitrilo.":"The pilot used Lugol and methylene blue to rule out organic matter. The 30% hydrogen peroxide and the stain's acetone are handled only by an adult, with glasses and nitrile gloves.",
 "Procesa, tiñe y fotografía el disco":"Process, stain and photograph the disc",
-"Nuestro entorno.":"Our environment.","¿Dejaste tu placa 24 horas al aire libre y la miraste al microscopio? Cuéntanos qué viste en 3 pasos. La app hace las cuentas.":"Did you leave your dish outdoors for 24 hours and look at it under the microscope? Tell us what you saw in 3 steps. The app does the maths.","1 · ¿Dónde y cuándo?":"1 · Where and when?","¿Dónde estaba la placa?":"Where was the dish?","La pusiste":"You set it out","La sacaste":"You took it in","2 · ¿Qué viste en el microscopio?":"2 · What did you see under the microscope?","Cuenta lo que se parece a plástico. Si dudas, anótalo en «No estoy seguro». ¿No sabes cómo se ven?":"Count what looks like plastic. If in doubt, put it under «Not sure». Don't know what they look like?","Practica en Aprende":"Practise in Learn","¿La placa tenía agua?":"Did the dish have water?","Captación":"Collection","Con agua":"With water","Seca (sin agua)":"Dry (no water)","Placa seca (piloto): cuenta lo que quedó en el filtro después de enjuagar la placa con 4 × 10 mL de agua destilada. Se guarda aparte, sin lectura de colores y fuera del mapa, porque no se compara con las placas con agua.":"Dry dish (pilot): count what stayed on the filter after rinsing the dish with 4 × 10 mL of distilled water. It is stored separately, with no colour reading and off the map, because it is not compared with water dishes.","Hilitos (fibras)":"Threads (fibres)","Trocitos (fragmentos)":"Bits (fragments)","Láminas delgadas (films)":"Thin sheets (films)","No estoy seguro":"Not sure","En la placa cerrada (control)":"In the closed dish (control)","Foto (opcional)":"Photo (optional)","¿Algo que contar? (opcional)":"Anything to add? (optional)","3 · El clima (se llena solo)":"3 · The weather (filled in for you)","Guardar mi reporte":"Save my report","Recorrido guiado":"Guided tour","¿Primera vez en MicroAlerta?":"First time on MicroAlerta?","Te mostramos la app en un minuto: qué significa el resultado, dónde ver más y cómo participar.":"We'll show you the app in a minute: what the result means, where to see more and how to take part.","Empezar el recorrido":"Start the tour","Ahora no":"Not now","Puedes hacerlo cuando quieras desde el menú ☰.":"You can take it any time from the ☰ menu.","Desliza hacia arriba para ver más":"Swipe up to see more","Volver a la animación":"Back to the animation","Nuestra ciencia.":"Our science.","Los conteos de partículas son datos de simulación":"Particle counts are simulated data","Nivel de explicación":"Level of explanation","Simple":"Simple","Experto":"Expert","Modo presentación":"Presentation mode","Ajustes y unidades":"Settings and units","Resultado del inicio":"Home result","Visión":"Vision","Colores habituales":"Usual colours","Modo daltónico":"Colour-blind mode","El modo daltónico cambia el verde, amarillo, naranja y rojo por una escala de amarillo a rojo oscuro que se distingue por lo clara u oscura. Cada color siempre va con su nombre.":"Colour-blind mode replaces green, yellow, orange and red with a yellow-to-dark-red scale you can tell apart by how light or dark it is. Each colour always comes with its name.","Tamaño de letra":"Text size","Ajusta la app a ti":"Make the app yours","Puedes cambiarlo cuando quieras en el menú ☰ · Ajustes.":"You can change this any time in the ☰ menu · Settings.","Idioma":"Language","¿Distingues bien el rojo del verde?":"Can you tell red from green easily?","Sí":"Yes","No: modo daltónico":"No: colour-blind mode","Normal":"Normal","Grande":"Large","Automático":"Automatic","Colores":"Colours","Números":"Numbers","Automático: colores en modo Simple y números en Experto.":"Automatic: colours in Simple mode and numbers in Expert mode.","Ajustes y cuenta":"Settings and account","Cambiar idioma":"Change language",
+"Nuestro entorno.":"Our environment.","¿Dejaste tu placa 24 horas al aire libre y la miraste al microscopio? Cuéntanos qué viste en 3 pasos. La app hace las cuentas.":"Did you leave your dish outdoors for 24 hours and look at it under the microscope? Tell us what you saw in 3 steps. The app does the maths.","1 · ¿Dónde y cuándo?":"1 · Where and when?","¿Dónde estaba la placa?":"Where was the dish?","La pusiste":"You set it out","La sacaste":"You took it in","2 · ¿Qué viste en el microscopio?":"2 · What did you see under the microscope?","Cuenta lo que se parece a plástico. Si dudas, anótalo en «No estoy seguro». ¿No sabes cómo se ven?":"Count what looks like plastic. If in doubt, put it under «Not sure». Don't know what they look like?","Practica en Aprende":"Practise in Learn","¿La placa tenía agua?":"Did the dish have water?","Captación":"Collection","Con agua":"With water","Seca (sin agua)":"Dry (no water)","Placa seca (piloto): cuenta lo que quedó en el filtro después de enjuagar la placa con 4 × 10 mL de agua destilada. Se guarda aparte, sin lectura de colores y fuera del mapa, porque no se compara con las placas con agua.":"Dry dish (pilot): count what stayed on the filter after rinsing the dish with 4 × 10 mL of distilled water. It is stored separately, with no colour reading and off the map, because it is not compared with water dishes.","Apariencia":"Appearance","Claro":"Light","Oscuro":"Dark","Automático sigue el tema de tu celular. En claro los paisajes son de día; en oscuro, de noche. Son ilustraciones 3D, no fotografías.":"Automatic follows your phone's theme. Landscapes are shown by day in light mode and by night in dark mode. They are 3D illustrations, not photographs.","Hilitos (fibras)":"Threads (fibres)","Trocitos (fragmentos)":"Bits (fragments)","Láminas delgadas (films)":"Thin sheets (films)","No estoy seguro":"Not sure","En la placa cerrada (control)":"In the closed dish (control)","Foto (opcional)":"Photo (optional)","¿Algo que contar? (opcional)":"Anything to add? (optional)","3 · El clima (se llena solo)":"3 · The weather (filled in for you)","Guardar mi reporte":"Save my report","Recorrido guiado":"Guided tour","¿Primera vez en MicroAlerta?":"First time on MicroAlerta?","Te mostramos la app en un minuto: qué significa el resultado, dónde ver más y cómo participar.":"We'll show you the app in a minute: what the result means, where to see more and how to take part.","Empezar el recorrido":"Start the tour","Ahora no":"Not now","Puedes hacerlo cuando quieras desde el menú ☰.":"You can take it any time from the ☰ menu.","Desliza hacia arriba para ver más":"Swipe up to see more","Volver a la animación":"Back to the animation","Nuestra ciencia.":"Our science.","Los conteos de partículas son datos de simulación":"Particle counts are simulated data","Nivel de explicación":"Level of explanation","Simple":"Simple","Experto":"Expert","Modo presentación":"Presentation mode","Ajustes y unidades":"Settings and units","Resultado del inicio":"Home result","Visión":"Vision","Colores habituales":"Usual colours","Modo daltónico":"Colour-blind mode","El modo daltónico cambia el verde, amarillo, naranja y rojo por una escala de amarillo a rojo oscuro que se distingue por lo clara u oscura. Cada color siempre va con su nombre.":"Colour-blind mode replaces green, yellow, orange and red with a yellow-to-dark-red scale you can tell apart by how light or dark it is. Each colour always comes with its name.","Tamaño de letra":"Text size","Ajusta la app a ti":"Make the app yours","Puedes cambiarlo cuando quieras en el menú ☰ · Ajustes.":"You can change this any time in the ☰ menu · Settings.","Idioma":"Language","¿Distingues bien el rojo del verde?":"Can you tell red from green easily?","Sí":"Yes","No: modo daltónico":"No: colour-blind mode","Normal":"Normal","Grande":"Large","Automático":"Automatic","Colores":"Colours","Números":"Numbers","Automático: colores en modo Simple y números en Experto.":"Automatic: colours in Simple mode and numbers in Expert mode.","Ajustes y cuenta":"Settings and account","Cambiar idioma":"Change language",
 "¿Qué cae del cielo en Copiapó?":"What is falling from the sky in Copiapó?","Deposición de partículas compatibles con microplásticos · máximo entre puntos":"Deposition of microplastic-compatible particles · maximum across sites",
 "Cómo leer este resultado":"How to read this result","< 0,5":"< 0.5","0,5–2":"0.5–2","> 5 part./mL":"> 5 part./mL","Verde":"Green","Amarillo":"Yellow","Naranja":"Orange","Rojo":"Red",
 "El número cuenta cuántas partículas parecidas a plástico se observaron en el agua de nuestras placas. Es una clasificación presuntiva: solo un análisis químico, como el Raman, confirma si son plástico. No mide lo que respiras ni indica un riesgo para la salud.":"The number tells how many plastic-like particles were observed in the water of our dishes. It is a presumptive classification: only a chemical analysis, such as Raman, confirms whether they are plastic. It does not measure what you breathe or indicate a health risk.",
@@ -909,7 +912,7 @@ const SEC=[mk("Laboratorio",-27.388324,-70.311922,[.2,.35,.3,.4,.35],"col"),mk("
 const REG=[mk("Copiapó centro",-27.366,-70.332,[.9,1.2,1.1,1.6,1.45],"reg"),mk("Tierra Amarilla",-27.48,-70.27,[1.6,2.2,1.9,2.9,2.6],"reg"),mk("Caldera",-27.067,-70.818,[.2,.3,.25,.4,.35],"reg"),mk("Bahía Inglesa",-27.105,-70.855,[.1,.15,.12,.2,.18],"reg"),mk("Chañaral",-26.348,-70.62,[.5,.7,.6,.9,.8],"reg"),mk("Vallenar",-28.576,-70.76,[.4,.55,.5,.7,.62],"reg"),mk("Huasco",-28.466,-71.22,[.12,.18,.15,.22,.2],"reg")];
 const ALL=[...SEC,...REG];
 // ---------- Estado ----------
-let WLIVE=null,S={t:"c",w:"kmh",c:"ml",v:"auto",cb:"no",tx:"n"},MODE="simple",W={t:24,h:41,w:16,g:24,p:0,d:250},LY="corr",SEL=ALL.indexOf(SEC[4]),mine=[],steps=[];
+let WLIVE=null,S={t:"c",w:"kmh",c:"ml",v:"auto",cb:"no",tx:"n",th:"auto"},MODE="simple",W={t:24,h:41,w:16,g:24,p:0,d:250},LY="corr",SEL=ALL.indexOf(SEC[4]),mine=[],steps=[];
 try{Object.assign(S,JSON.parse(localStorage.getItem("ma_set")||"{}"));mine=JSON.parse(localStorage.getItem("ma_rep")||"[]");steps=JSON.parse(localStorage.getItem("ma_steps")||"[]");MODE=localStorage.getItem("ma_mode")||"simple"}catch(e){}
 const n2=(v,d=2)=>v.toLocaleString(LOC,{minimumFractionDigits:d,maximumFractionDigits:d});
 const fT=v=>S.t=="c"?Math.round(v)+" °C":Math.round(v*9/5+32)+" °F";
@@ -919,10 +922,14 @@ const card=["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSO","SO","OSO","O","
 const tile=(v,l)=>`<div>${v}<small>${l}</small></div>`,dot=c=>`<span class="dot" style="background:${c}"></span>`,save=(k,v)=>{try{localStorage.setItem(k,typeof v=="string"?v:JSON.stringify(v))}catch(e){}};
 const wxT=(w=W)=>tile(fT(w.t),"Temperatura")+tile(n2(w.h,0)+" %","Humedad")+tile(fW(w.w),"Viento")+tile(fW(w.g),"Ráfagas")+tile(w.d+"° "+dN(w.d),"Viene desde")+tile(n2(w.p,1)+" mm","Lluvia");
 const recs=i=>"<li>"+L[i].r.join("</li><li>")+"</li>";
+// ---------- Tema claro u oscuro ----------
+const MQD=matchMedia("(prefers-color-scheme:dark)"),oscuro=()=>{const t=document.documentElement.dataset.theme;return t?t=="dark":MQD.matches};let TH="";
+function temaPoner(){const d=document.documentElement.dataset;if(S.th!="auto")d.theme=S.th;else if(TH&&TH!="auto")delete d.theme;TH=S.th}
+MQD.addEventListener("change",()=>render());
 // ---------- Render ----------
 // Los resultados salen solo de los datos de campaña (o de ejemplo). Los reportes aprobados son observaciones ciudadanas y van en su propia capa del mapa.
 const obsPorPunto=()=>{const o={};[...(REPS||[]),...mine].filter(r=>r.estado=="aprobado"&&r.captacion!="seca"&&!/blanco/i.test(r.tipo||"")).forEach(r=>(o[r.punto]=o[r.punto]||[]).push(r));return o};
-function render(){document.documentElement.classList.toggle("dalt",S.cb=="si");document.documentElement.classList.toggle("grande",S.tx=="g");if(READY){renderQR();renderRaman();renderMuestreo();renderEquipo();renderWorld();renderNext()}
+function render(){temaPoner();document.documentElement.classList.toggle("dalt",S.cb=="si");document.documentElement.classList.toggle("grande",S.tx=="g");if(READY){renderQR();renderRaman();renderMuestreo();renderEquipo();renderWorld();renderNext()}
  const mx=Math.max(...SEC.map(p=>p.c)),k=lv(mx),lo=k?L[k-1].max:0,hi=L[k].max>1e8?8:L[k].max,top=SEC.find(p=>p.c==mx);
  // colores en Simple y números en Experto, salvo que Ajustes diga otra cosa
  const num=S.v=="num"||(S.v!="color"&&MODE!="simple"),dm=top.cp?"":B0(", datos de simulación",", simulated data");
@@ -948,15 +955,15 @@ function render(){document.documentElement.classList.toggle("dalt",S.cb=="si");d
  document.querySelectorAll(".seg[data-k]").forEach(g=>[...g.children].forEach(b=>b.setAttribute("aria-pressed",S[g.dataset.k]==b.dataset.v)));
  [...$("mode").children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.v==MODE));document.body.className=MODE;
  $("s_cv").textContent=fC(+$("s_c").value);$("s_hv").textContent=$("s_h").value;$("s_wv").textContent=fW(+$("s_w").value);sim();
- $("chPt").value=SEL;drawChart();drawMap();
+ $("chPt").value=SEL;drawChart();drawMap();if(RM&&SOSC!==null&&SOSC!=oscuro())frame();
 }
 function sim(){const c=+$("s_c").value,h=+$("s_h").value,w=+$("s_w").value,i=lv(c);let x=recs(i);
  if(w>40)x+="<li>Con viento sobre 40 km/h puede levantarse polvo desde el suelo.</li>";if(h<20)x+="<li>El aire muy seco favorece que el polvo se disperse.</li>";
  $("s_out").innerHTML=`<b>${dot(cv(L[i].c))}${L[i].s}</b><ul>${x}</ul>`}
 // ---------- Cielo animado ----------
-const sky=$("sky"),cx2=sky.getContext("2d");let PART=[],STARS=[];
+const sky=$("sky"),cx2=sky.getContext("2d");let PART=[];
 function sizeSky(){const r=sky.getBoundingClientRect(),d=devicePixelRatio||1;sky.width=r.width*d;sky.height=r.height*d;cx2.setTransform(d,0,0,d,0,0);
- STARS=Array.from({length:70},()=>({x:Math.random()*r.width,y:Math.random()*r.height*.55,r:Math.random()*1.2+.3,a:Math.random()}));seed();paintScene()}
+ seed();paintScene()}
 function seed(){const r=sky.getBoundingClientRect(),k=lv(Math.max(...SEC.map(p=>p.c))),n=[14,28,46,70][k];PART=Array.from({length:n},()=>({x:Math.random()*r.width,y:Math.random()*r.height,s:Math.random()*.5+.35,z:Math.random()*1.6+1,pl:Math.random()<.8}))}
 // desierto: cordillera lejana baja, dunas onduladas y arena con ondas
 function desert(g,w,h){const S=(x,a,f,ph)=>a*(.62*Math.sin(x*f+ph)+.38*Math.sin(x*f*2.3+ph*1.7));
@@ -972,72 +979,37 @@ function desert(g,w,h){const S=(x,a,f,ph)=>a*(.62*Math.sin(x*f+ph)+.38*Math.sin(
  g.strokeStyle="rgba(120,60,20,.28)";g.lineWidth=1.2;for(let i=0;i<7;i++){const y0=h-46+i*4.6,x0=((i*97)%w)-30;g.beginPath();for(let x=0;x<160;x+=8)g.lineTo(x0+x,y0+Math.sin(x*.08+i)*1.4);g.stroke()}
  g.strokeStyle="rgba(255,236,200,.35)";g.lineWidth=1;g.beginPath();for(let x=0;x<=w;x+=6)g.lineTo(x,h-60-S(x,8,.006,2.4)+.5);g.stroke()}
 // ---------- Paisajes de la Región de Atacama ----------
-// Uno distinto en cada visita; el botón del paisaje muestra el siguiente. Cada paisaje se dibuja una vez en un lienzo aparte.
+// Ilustraciones 3D en static/paisajes, de día y de noche. Solo se descargan la que se ve y la siguiente.
 const semilla=s=>()=>(s=s*16807%2147483647)/2147483647,wv=(x,a,f,ph)=>a*(.62*Math.sin(x*f+ph)+.38*Math.sin(x*f*2.3+ph*1.7));
 function band(g,w,h,yf,top,bot,step=5){let m=h;for(let x=0;x<=w;x+=step)m=Math.min(m,yf(x));const gr=g.createLinearGradient(0,m,0,h);gr.addColorStop(0,top);gr.addColorStop(1,bot);g.fillStyle=gr;g.beginPath();g.moveTo(0,h);for(let x=0;x<=w+step;x+=step)g.lineTo(x,yf(x));g.lineTo(w,h);g.closePath();g.fill()}
 function andes(g,w,h,y0=120){band(g,w,h,x=>h-y0-(Math.sin(x*.021)*9+Math.sin(x*.067+1)*6+Math.sin(x*.13+2)*3),"rgba(38,62,98,.9)","rgba(38,62,98,.9)",12);band(g,w,h,x=>h-y0+14-(Math.sin(x*.03+3)*6+Math.sin(x*.09)*3),"rgba(58,78,108,.75)","rgba(58,78,108,.75)",9)}
-const libre=(w,h,x,y)=>Math.abs(x-w*.72)>44||Math.abs(y-(h-70))>14; // lo que se dibuja no tapa la placa
-function florido(g,w,h){andes(g,w,h);const R=semilla(7),mid=x=>h-84-wv(x,7,.009,2.2);
- band(g,w,h,x=>h-98-wv(x,8,.012,.7),"#6f5244","#594034");band(g,w,h,mid,"#9c7350","#7f5a3d");band(g,w,h,x=>h-62-wv(x,5,.007,4),"#c99a62","#a87d48");
- // manchas de pata de guanaco (fucsia), añañucas (amarillo), suspiros (lila) y garra de león (rojo), más grandes adelante
- const C=["#e0479e","#e0479e","#e0479e","#f2cf4a","#f2cf4a","#a99cf0","#f4ede2","#e8582f"];
- for(let p=0;p<Math.round(w/5);p++){const x0=R()*w,y0=mid(x0)+3+R()*(h-30-mid(x0)),c=C[R()*C.length|0],t=.15+Math.max(0,(y0-(h-92))/92);
-  for(let i=0,n=8+R()*18|0;i<n;i++){const x=x0+(R()-.5)*(14+t*44),y=y0+(R()-.5)*(4+t*10),r=.7+t*2.2+R()*.6;
-   if(y<mid(x)+1||!libre(w,h,x,y))continue;g.fillStyle=R()<.2?"#6e8f46":c;g.beginPath();g.arc(x,y,r,0,7);g.fill()}}}
-function costa(g,w,h){const R=semilla(11),hz=h-108;let gr=g.createLinearGradient(0,hz,0,h);gr.addColorStop(0,"#1b3a5c");gr.addColorStop(1,"#22607a");g.fillStyle=gr;g.fillRect(0,hz,w,h-hz);
- g.strokeStyle="rgba(214,232,244,.2)";g.lineWidth=1;for(let i=0;i<30;i++){const y=hz+3+R()*46,x=R()*w,l=8+R()*36;g.beginPath();g.moveTo(x,y);g.lineTo(x+l,y);g.stroke()}
- g.fillStyle="#3a4256";g.beginPath();g.moveTo(w*.1,hz+.5);g.bezierCurveTo(w*.13,hz-11,w*.2,hz-14,w*.24,hz+.5);g.fill(); // isla Pan de Azúcar
- const cerro=x=>{const t=Math.min(1,Math.max(0,(x-w*.42)/(w*.58)));return h-56-t*70-wv(x,7,.03,1)*t},orilla=x=>h-50-x/w*28+wv(x,2.5,.02,.5);
- band(g,w,h,cerro,"#7a5b45","#5c4434");band(g,w,h,orilla,"#e6d0a4","#c7aa7a");
- g.strokeStyle="rgba(240,248,250,.75)";g.lineWidth=1.6;g.beginPath();for(let x=0;x<=w;x+=5)g.lineTo(x,orilla(x)+.5);g.stroke();
- g.strokeStyle="rgba(240,248,250,.3)";g.beginPath();for(let x=0;x<=w*.6;x+=5)g.lineTo(x,orilla(x)-6+Math.sin(x*.05)*1.2);g.stroke();
- // copiapoas: cactus en grupos, endémicos de la costa de Atacama, a veces con flores amarillas
- const cac=(x,y,s)=>{for(let i=0,n=3+R()*4|0;i<n;i++){const cw=(6+R()*4)*s,ch=(8+R()*12)*s,cx=x+(R()-.5)*20*s;
-  g.fillStyle="#7c9381";g.beginPath();g.ellipse(cx,y-ch/2,cw/2,ch/2,0,0,7);g.fill();g.strokeStyle="rgba(30,45,35,.45)";g.lineWidth=.8;g.beginPath();g.moveTo(cx,y-ch+1);g.lineTo(cx,y);g.stroke();
-  if(R()<.4){g.fillStyle="#f2cf4a";g.beginPath();g.arc(cx,y-ch,1.5*s,0,7);g.fill()}}};
- cac(w*.5,h-40,1);cac(w*.94,h-40,1.2);cac(w*.74,cerro(w*.74)+3,.5);cac(w*.9,cerro(w*.9)+3,.45)}
-function valle(g,w,h){andes(g,w,h,126);const R=semilla(23),fondo=x=>h-98-wv(x,10,.016,.4);band(g,w,h,fondo,"#5e4e43","#4c3f36");
- // luces de Copiapó en el fondo del valle
- const gl=g.createRadialGradient(w*.4,h-86,4,w*.4,h-86,w*.45);gl.addColorStop(0,"rgba(255,196,120,.22)");gl.addColorStop(1,"rgba(255,196,120,0)");g.fillStyle=gl;g.fillRect(0,h-150,w,80);
- for(let i=0;i<Math.round(w*.55);i++){const x=w*.04+R()*w*.82,y=h-93+R()*13,s=1.2+R();if(y<fondo(x))continue;g.fillStyle=`rgba(255,${190+R()*50|0},${110+R()*70|0},${.45+R()*.55})`;g.fillRect(x,y,s,s)}
- band(g,w,h,x=>h-80-Math.max(0,x-w*.55)*.35-wv(x,4,.02,3),"#7a6148","#5f4b38");
- // parronales del valle, con el río Copiapó entre ellos
- const campo=x=>h-76-wv(x,2,.012,1);band(g,w,h,campo,"#5e7d3e","#3d5629");
- g.strokeStyle="rgba(28,46,20,.55)";g.lineWidth=1.6;for(let i=1;i<9;i++){g.beginPath();for(let x=0;x<=w;x+=8)g.lineTo(x,campo(x)+i*i*.9+i*2);g.stroke()}
- g.strokeStyle="rgba(110,180,220,.85)";g.lineWidth=2.4;g.beginPath();g.moveTo(w*.46,campo(w*.46)+1);g.quadraticCurveTo(w*.3,h-58,w*.2,h-42);g.quadraticCurveTo(w*.12,h-24,w*.02,h);g.stroke();
- g.fillStyle="#2f4a24";for(let i=0;i<7;i++){const x=R()*w,y=campo(x)+2+R()*20,r=4+R()*5;if(libre(w,h,x,y)){g.beginPath();g.arc(x,y-r*.6,r,0,7);g.fill()}}}
-function altiplano(g,w,h){andes(g,w,h,112);
- const cono=(cx,top,half,c1,c2)=>{const b=h-62,gr=g.createLinearGradient(0,top,0,b);gr.addColorStop(0,c1);gr.addColorStop(1,c2);g.fillStyle=gr;g.beginPath();g.moveTo(cx-half,b);g.quadraticCurveTo(cx-half*.42,b-(b-top)*.4,cx-half*.1,top+3);g.lineTo(cx,top);g.lineTo(cx+half*.08,top+2);g.quadraticCurveTo(cx+half*.48,b-(b-top)*.35,cx+half,b);g.closePath();g.fill();
-  g.fillStyle="rgba(236,244,250,.92)";g.beginPath();g.moveTo(cx-half*.1,top+3);g.lineTo(cx,top);g.lineTo(cx+half*.08,top+2);g.lineTo(cx+half*.2,top+15);g.lineTo(cx+half*.08,top+11);g.lineTo(cx,top+17);g.lineTo(cx-half*.09,top+10);g.lineTo(cx-half*.2,top+16);g.closePath();g.fill()};
- cono(w*.44,h-128,w*.28,"#5f4a5a","#463644");cono(w*.8,h-168,w*.36,"#7d5d63","#56404a"); // Ojos del Salado, el volcán más alto del mundo
- const R=semilla(31),lg=x=>h-90+wv(x,1.5,.04,2),suelo=x=>{const t=Math.min(1,Math.max(0,(x-w*.55)/(w*.13)));return h-72-t*t*(3-2*t)*18+wv(x,1.5,.03,1)};
- let gr=g.createLinearGradient(0,h-92,0,h-70);gr.addColorStop(0,"#3fc1b4");gr.addColorStop(1,"#1f8a8f");g.fillStyle=gr;g.beginPath();g.moveTo(0,h-60);for(let x=0;x<=w*.72;x+=5)g.lineTo(x,lg(x));g.lineTo(w*.72,h-60);g.closePath();g.fill();
- g.strokeStyle="rgba(230,250,248,.35)";g.lineWidth=1;for(let i=0;i<10;i++){const x=R()*w*.55,y=h-86+R()*12;g.beginPath();g.moveTo(x,y);g.lineTo(x+8+R()*20,y);g.stroke()}
- band(g,w,h,suelo,"#b8916c","#8f6c4f");g.strokeStyle="rgba(244,240,230,.85)";g.lineWidth=2;g.beginPath();for(let x=0;x<=w*.66;x+=5)g.lineTo(x,suelo(x)+1);g.stroke(); // orilla de sal
- g.strokeStyle="rgba(217,184,102,.8)";g.lineWidth=1;for(let i=0;i<Math.round(w/7);i++){const x=R()*w,y=suelo(x)+6+R()*(h-suelo(x)-8);if(!libre(w,h,x,y))continue;for(let k=-2;k<=2;k++){g.beginPath();g.moveTo(x,y);g.lineTo(x+k*1.6,y-4-R()*3);g.stroke()}}}
-const PAIS=[{t:"Desierto florido",e:"Flowering desert",x:"Desierto florido · Parque Nacional Llanos de Challe",xe:"Flowering desert · Llanos de Challe National Park",d:florido},
- {t:"Pan de Azúcar",e:"Pan de Azúcar",x:"Costa del Parque Nacional Pan de Azúcar, con copiapoas",xe:"Pan de Azúcar National Park coast, with copiapoa cacti",d:costa},
- {t:"Valle de Copiapó",e:"Copiapó valley",x:"El valle de Copiapó de noche, con sus parronales y el río",xe:"The Copiapó valley at night, with its vineyards and river",d:valle},
- {t:"Laguna Verde",e:"Laguna Verde",x:"Laguna Verde y el Nevado Ojos del Salado, el volcán más alto del mundo",xe:"Laguna Verde and Nevado Ojos del Salado, the world's highest volcano",d:altiplano},
- {t:"Dunas de Atacama",e:"Atacama dunes",x:"Dunas del desierto de Atacama",xe:"Dunes of the Atacama Desert",d:desert}];
+const PAIS=[{t:"Desierto florido",e:"Flowering desert",x:"Desierto florido · Parque Nacional Llanos de Challe",xe:"Flowering desert · Llanos de Challe National Park",f:"florido"},
+ {t:"Pan de Azúcar",e:"Pan de Azúcar",x:"Costa del Parque Nacional Pan de Azúcar, con copiapoas",xe:"Pan de Azúcar National Park coast, with copiapoa cacti",f:"costa"},
+ {t:"Valle de Copiapó",e:"Copiapó valley",x:"El valle de Copiapó, con sus parronales y el río",xe:"The Copiapó valley, with its vineyards and river",f:"valle"},
+ {t:"Laguna Verde",e:"Laguna Verde",x:"Laguna Verde y el Nevado Ojos del Salado, el volcán más alto del mundo",xe:"Laguna Verde and Nevado Ojos del Salado, the world's highest volcano",f:"laguna"},
+ {t:"Dunas de Atacama",e:"Atacama dunes",x:"Dunas del desierto de Atacama",xe:"Dunes of the Atacama Desert",f:"dunas"}];
 // Cambian solos cada 3 s, en bucle y con un fundido; el rótulo pausa y reanuda. Con movimiento reducido no cambian solos: el rótulo pasa al siguiente.
-let PSC=0,SCN=null,NXT=null,FT0=0,LAST=0,ROT=!RM;try{const v=localStorage.getItem("ma_pais");PSC=v==null?0:(+v+1)%PAIS.length||0;localStorage.setItem("ma_pais",PSC)}catch(e){}
-function paintOne(i){const r=sky.getBoundingClientRect(),d=devicePixelRatio||1,c=document.createElement("canvas");c.width=Math.max(1,r.width*d);c.height=Math.max(1,r.height*d);if(!r.width||!r.height)return c;const g=c.getContext("2d");g.setTransform(d,0,0,d,0,0);PAIS[i].d(g,r.width,r.height);return c} // oculto (otra pestaña): no hay nada que dibujar
+let PSC=0,SCN=null,SOSC=null,PLACA=null,NXT=null,FT0=0,LAST=0,ROT=!RM;try{const v=localStorage.getItem("ma_pais");PSC=v==null?0:(+v+1)%PAIS.length||0;localStorage.setItem("ma_pais",PSC)}catch(e){}
+const PIMG={},paisImg=i=>{const k=PAIS[i].f+(oscuro()?"-noche":"-dia");if(!PIMG[k]){const m=PIMG[k]=new Image;m.onload=()=>{if(RM)frame()};m.src=`/paisajes/${k}.webp`}return PIMG[k]};
+const lista=m=>m&&m.complete&&m.naturalWidth>0;
+// cubre el lienzo desde abajo: el horizonte y la placa quedan siempre a la misma altura
+function paisDraw(m,w,h,a){if(!lista(m))return;const k=Math.max(w/m.naturalWidth,h/m.naturalHeight),W=m.naturalWidth*k,H=m.naturalHeight*k;cx2.globalAlpha=a;cx2.drawImage(m,(w-W)/2,h-H,W,H);cx2.globalAlpha=1}
 function paisCap(){const p=PAIS[PSC],b=$("paisB"),ic=RM?'<path d="m3 20 6-10 4 6 3-4 5 8z"/>':ROT?'<path d="M8 5v14M16 5v14"/>':'<path d="M7 4v16l13-8z"/>';
  b.innerHTML=`<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg><span>${B0(p.t,p.e)}</span>`;b.title=B0(p.x,p.xe);
  b.setAttribute("aria-label",RM?B0(`Paisaje: ${p.x}. Ver otro paisaje de Atacama`,`Landscape: ${p.xe}. Show another Atacama landscape`):ROT?B0(`Paisaje: ${p.x}. Pausar los paisajes`,`Landscape: ${p.xe}. Pause the landscapes`):B0(`Paisaje: ${p.x}. Seguir mostrando paisajes`,`Landscape: ${p.xe}. Resume the landscapes`))}
-function paintScene(){SCN=paintOne(PSC);NXT=null;LAST=performance.now();paisCap()}
+function paintScene(){SCN=paisImg(PSC);SOSC=oscuro();NXT=null;LAST=performance.now();paisCap()}
 $("paisB").onclick=()=>{if(RM){PSC=(PSC+1)%PAIS.length;paintScene();frame();return}ROT=!ROT;LAST=performance.now();paisCap()};
 function frame(){const r=sky.getBoundingClientRect(),w=r.width,h=r.height;cx2.clearRect(0,0,w,h);
- STARS.forEach(s=>{cx2.globalAlpha=.4+.5*Math.abs(Math.sin(s.a+=.01));cx2.fillStyle="#f3f0e8";cx2.beginPath();cx2.arc(s.x,s.y,s.r,0,7);cx2.fill()});cx2.globalAlpha=1;
+ if(SOSC!=oscuro())paintScene();
+ const now=performance.now();if(ROT&&!NXT&&w>0&&lista(SCN)&&now-LAST>1500){const m=paisImg((PSC+1)%PAIS.length);if(now-LAST>3000&&lista(m)){NXT=m;FT0=now}}
+ paisDraw(SCN,w,h,1);if(NXT){const t=Math.min(1,(now-FT0)/900);paisDraw(NXT,w,h,t);if(t>=1){SCN=NXT;NXT=null;PSC=(PSC+1)%PAIS.length;LAST=now;paisCap()}}
+ // velo azul bajo el texto, para que se lea sobre cualquier cielo
+ const ve=cx2.createLinearGradient(0,0,0,h*.66);ve.addColorStop(0,"rgba(9,28,58,.62)");ve.addColorStop(.68,SOSC?"rgba(9,22,46,.3)":"rgba(9,28,58,.52)");ve.addColorStop(1,"rgba(9,28,58,0)");cx2.fillStyle=ve;cx2.fillRect(0,0,w,h*.66);
  const to=(W.d+180)%360*Math.PI/180,drift=Math.sin(to)*(.25+W.w/40),dishY=h-70;
  PART.forEach(p=>{if(!RM){p.y+=p.s;p.x+=drift*p.s;if(p.y>dishY+4||p.x<-10||p.x>w+10){p.y=-6;p.x=Math.random()*w}}
   cx2.fillStyle=p.pl?"#ffc46b":"#f3f0e8";cx2.globalAlpha=.85;cx2.beginPath();
   if(p.z>2.2){cx2.ellipse(p.x,p.y,p.z*1.6,.9,to,0,7)}else cx2.arc(p.x,p.y,p.z,0,7);cx2.fill()});cx2.globalAlpha=1;
- const now=performance.now();if(ROT&&!NXT&&w>0&&now-LAST>3000){NXT=paintOne((PSC+1)%PAIS.length);FT0=now}
- if(SCN)cx2.drawImage(SCN,0,0,w,h);
- if(NXT){const t=Math.min(1,(now-FT0)/900);cx2.globalAlpha=t;cx2.drawImage(NXT,0,0,w,h);cx2.globalAlpha=1;if(t>=1){SCN=NXT;NXT=null;PSC=(PSC+1)%PAIS.length;LAST=now;paisCap()}}
- const dx=w*.72;cx2.strokeStyle="rgba(243,240,232,.9)";cx2.lineWidth=2;cx2.fillStyle="rgba(150,210,230,.35)";cx2.beginPath();cx2.ellipse(dx,dishY,38,8,0,0,7);cx2.fill();cx2.stroke();
+ if(!PLACA){PLACA=lienzo(330,210)[0];const g=PLACA.getContext("2d");g.scale(3,3);petri(g,55,24,40,{agua:1})}cx2.drawImage(PLACA,w*.72-55,dishY-24,110,70);
  if(!RM)requestAnimationFrame(frame)}
 // ---------- Gráfico ----------
 function drawChart(){
@@ -1639,7 +1611,7 @@ const offUI=()=>{$("offBar").hidden=navigator.onLine};addEventListener("online",
 async function flushOutbox(){if(!API||!ME)return;let ob=[];try{ob=JSON.parse(localStorage.getItem("ma_outbox")||"[]")}catch(e){}if(!ob.length)return;const left=[];
  for(const r of ob){try{const fd=new FormData();Object.entries(r).forEach(([k,v])=>fd.append(k,v));await api("/api/reports",{method:"POST",body:fd})}catch(e){left.push(r)}}save("ma_outbox",left);apiLoad()}
 $("offSave").onclick=async()=>{const m=$("offMsg");if(!("caches"in window)){m.textContent=T("Este navegador no permite guardar la app sin conexión.");return}
- const urls=["/","/manifest.webmanifest","/logo-mark.png","/logo-full.jpg","/icons/icon-192.png","/icons/icon-512.png","/api/gallery","/api/reports","/api/health","/api/me",...Object.keys(RB).map(k=>`/raman/${k}.jpg`),...GAL.map(x=>x.url).filter(u=>u&&u.startsWith("/"))];
+ const urls=["/","/manifest.webmanifest","/logo-mark.png","/logo-full.jpg","/icons/icon-192.png","/icons/icon-512.png","/api/gallery","/api/reports","/api/health","/api/me",...Object.keys(RB).map(k=>`/raman/${k}.jpg`),...PAIS.flatMap(p=>[`/paisajes/${p.f}-dia.webp`,`/paisajes/${p.f}-noche.webp`]),...GAL.map(x=>x.url).filter(u=>u&&u.startsWith("/"))];
  const c=await caches.open("microalerta-v3");let n=0;m.textContent=T(`Guardando… 0 de ${urls.length}`);
  for(let i=0;i<urls.length;i+=8){await Promise.all(urls.slice(i,i+8).map(u=>c.add(u).then(()=>n++).catch(()=>{})));m.textContent=T(`Guardando… ${n} de ${urls.length}`)}
  m.textContent=T(`Listo: ${n} archivos guardados. La app funcionará sin conexión en este dispositivo.`)};
