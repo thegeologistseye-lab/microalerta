@@ -43,7 +43,7 @@ python -m microalerta_scan.cli scan --imagenes fotos/calle/ --salida resultados/
 python -m microalerta_scan.cli scan --imagenes fotos/calle/ --deteccion fibras --diam-campo-um 4500 --salida resultados/calle
 ```
 
-El mismo contador está en la app (Proyecto · El contador), y ahí corre en el celular, sin computador. Nota en
+El mismo contador está en la app (Proyecto, «Contador de fibras»), y ahí corre en el celular, sin computador. Nota en
 174 fotos reales de diciembre de 2026, con 134 fibras marcadas a mano por el equipo:
 
 | | Encontradas | Marcadas de más | Tiempo por foto |
@@ -65,7 +65,7 @@ Salidas:
 
 Opciones útiles:
 - `--flat filtro_limpio.jpg`: corrección de iluminación plana.
-- `--posiciones campos.csv`: con columnas `campo,x_mm,y_mm` (posición de la platina en el centro de cada foto). Entrega las coordenadas de cada partícula sobre el filtro, para buscarla después en el Raman. Con posiciones, los campos pueden solaparse: cada punto del filtro se asigna al campo cuyo centro está más cerca (el área escaneada es la de la unión), y cada partícula se cuenta una sola vez (columna `fuera_de_su_zona`; ver la sección del Rojo de Nilo). Una fibra cortada en un campo se cuenta en el vecino que la ve completa. `resultado.json` indica el `modo_captura`: `mosaico_con_posiciones` o `manual_sin_solape` (fotos a mano: no deben repetirse ni pisarse). Los ejes de la cámara deben coincidir con los de la platina.
+- `--posiciones campos.csv`: con columnas `campo,x_mm,y_mm` (posición de la platina en el centro de cada foto). Entrega las coordenadas de cada partícula sobre el filtro, para buscarla después en el Raman. Con posiciones, los campos pueden solaparse: cada punto del filtro se asigna al campo cuyo centro está más cerca (el área escaneada es la de la unión), y cada partícula se cuenta una sola vez (columna `fuera_de_su_zona`; ver la sección del Rojo de Nilo). Una fibra cortada en un campo se cuenta en el vecino que la ve completa. `resultado.json` indica el `modo_captura`: `mosaico_con_posiciones` o `manual_sin_solape` (fotos a mano: no deben repetirse ni pisarse). Si las fotos vecinas comparten una franja, el programa deduce de ellas el ángulo de la cámara; si no, sus ejes deben coincidir con los de la platina.
 - `--parametros mis_param.json`: sobrescribe los umbrales de `config.py`.
 - Imágenes multimodales del mismo campo: `campo01_W.jpg` (luz blanca), `campo01_P.jpg` (luz polarizada) y `campo01_F.jpg` (fluorescencia). Se alinean automáticamente. La foto polarizada agrega tres rasgos: brillo medio (`indice_birrefringencia`), puntos más brillantes (`birrefringencia_p95`) y fracción de la partícula que brilla (`frac_brillante_pol`). Ayudan a separar cristales (cuarzo, sal) de fibras plásticas y de material orgánico. La fluorescencia es opcional.
 
