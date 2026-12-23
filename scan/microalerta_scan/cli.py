@@ -31,6 +31,7 @@ from .rasgos import medir
 from .muestra import fraccion_analizada, resumen_conteo, evaluar_campana
 from .mosaico import Campo, resolver_solapes
 from .fluorescencia import segmentar_fluorescencia, color_fluorescencia
+from .fibras import segmentar_fibras
 
 EXT = (".jpg", ".jpeg", ".png", ".tif", ".tiff", ".bmp")
 IGNORAR = ("cuadricula", "vista_previa", "grilla_manual")
@@ -268,6 +269,8 @@ def cmd_scan(a):
         if fluo_modo:
             fluo = img
             etiquetas, fibra, razon, umbrales, mask = segmentar_fluorescencia(img, mask, p, um_px)
+        elif deteccion == "fibras":
+            etiquetas, fibra, razon, umbrales, mask, lista = segmentar_fibras(img, circ)
         else:
             if "pol" in g:
                 pol, _, cc = alinear(img, leer(g["pol"]))
@@ -277,6 +280,11 @@ def cmd_scan(a):
                 reg_info["correlacion_fluo"] = cc
             etiquetas, fibra, razon, umbrales, mask = segmentar(img, mask, p, um_px)
         filas = medir(etiquetas, img, razon, fibra, mask, p, um_px, pol, fluo)
+        if deteccion == "fibras":                       # forma y largo salen del recorrido, no de la mancha dibujada
+            diam = (2 * circ[2] if circ else math.hypot(*img.shape[:2])) * (um_px or 1.0)
+            for f in filas:
+                q = lista[f["id"] - 1]
+                f.update(forma="fibra", largo_um=q["largo"] * diam, p_fibra=round(q["prob"], 3))
         for f in filas:
             f["color_fluo"] = f["razon_rg_fluo"] = None
             if fluo_modo:
@@ -419,7 +427,7 @@ def cmd_scan(a):
             "circularidad", "solidez", "excentricidad", "rugosidad_borde", "curvatura", "contraste_medio",
             "contraste_max", "dL", "da", "db", "uniformidad_L", "uniformidad_color", "frac_cresta",
             "indice_birrefringencia", "birrefringencia_p95", "frac_brillante_pol", "indice_fluorescencia",
-            "color_fluo", "razon_rg_fluo", "toca_borde_campo", "bajo_limite", "fuera_de_su_zona", "contada", "cx_px", "cy_px",
+            "p_fibra", "color_fluo", "razon_rg_fluo", "toca_borde_campo", "bajo_limite", "fuera_de_su_zona", "contada", "cx_px", "cy_px",
             "x_filtro_mm", "y_filtro_mm",
             "unidad", "recorte"]
     pd.DataFrame(todas).reindex(columns=cols).to_csv(os.path.join(a.salida, "particulas.csv"), index=False)
@@ -782,7 +790,7 @@ def main(argv=None):
     s.add_argument("--incluir-duplicados", action="store_true", help="no omitir fotos repetidas")
     s.add_argument("--tolerancia-duplicado", type=int, default=6, help="bits distintos (de 256) para considerar duplicado")
     s.add_argument("--sin-campo-circular", action="store_true", help="imágenes del escáner (sin ocular)")
-    s.add_argument("--deteccion", choices=["oscuras", "fluorescencia"],
+    s.add_argument("--deteccion", choices=["fibras", "oscuras", "fluorescencia"],
                    help="oscuras: partículas oscuras en luz blanca (_W). fluorescencia: partículas que brillan "
                         "con Rojo de Nilo en la foto _F (por defecto, lo que diga la ficha; si no, oscuras)")
     s.set_defaults(f=cmd_scan)
