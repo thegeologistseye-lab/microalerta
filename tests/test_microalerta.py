@@ -1,9 +1,13 @@
 import io
+import pathlib
+import re
 
 import pytest
 from PIL import Image
 
 from microalerta import create_app, science
+
+ESTATICOS = pathlib.Path(__file__).resolve().parent.parent / "static"
 
 
 @pytest.fixture
@@ -252,3 +256,18 @@ def test_base_antigua_recibe_captacion(tmp_path):
     create_app({"TESTING": True, "DATABASE": str(db), "UPLOAD_DIR": str(tmp_path / "up"), "FETCH_WEATHER": False})
     with sqlite3.connect(db) as con:
         assert con.execute("SELECT captacion FROM reportes").fetchone()[0] == "agua"
+
+
+def test_imagenes_del_mapa_y_del_dispositivo():
+    # cada componente de la lista de compras tiene su miniatura y cada paso cae dentro de la imagen
+    html = (ESTATICOS / "index.html").read_text(encoding="utf-8")
+    dev = html[html.index("DEV={\neco:"):html.index("const devTot=")]
+    piezas = re.findall(r',"([a-z]+)"\]', dev)
+    pasos = re.findall(r'\),([\d.]+),([\d.]+)\]', dev)
+    assert len(piezas) == 13 and len(pasos) == 15
+    assert all(0 < float(v) < 100 for p in pasos for v in p)
+    for p in piezas + ["eco", "full"]:
+        assert (ESTATICOS / "dispositivo" / f"{p}.webp").is_file(), p
+    for lugar in ("atacama", "copiapo"):
+        for hora in ("dia", "noche"):
+            assert (ESTATICOS / "mapa" / f"{lugar}-{hora}.webp").is_file()
