@@ -87,6 +87,7 @@ microalerta/
   weather.py        clima de Open-Meteo para cada reporte
   excel.py          exportación
 static/             la app (index.html), manifest, service worker e íconos
+herramientas/       programas que generan las imágenes: paisajes, relieve del mapa y aparato en 3D
 tests/              pruebas de la app
 scan/               MicroAlerta Scan: programa en Python que cuenta las partículas (ver scan/README.md)
 LICENSE             licencia MIT
@@ -97,3 +98,4 @@ Ver `DESPLIEGUE_RENDER.md` para publicarla en internet.
 ## Licencia
 
 Código bajo licencia MIT (ver `LICENSE`), incluido MicroAlerta Scan.
+El relieve del mapa sale de datos SRTM de la NASA y el USGS; la Ruta 5 y las manchas urbanas, de Natural Earth. Ambos son de dominio público.
